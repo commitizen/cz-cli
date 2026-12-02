@@ -25,7 +25,7 @@
   "homepage": "https://github.com/commitizen/cz-cli",
   "repository": {
     "type": "git",
-    "url": "https://github.com/commitizen/cz-cli.git"
+    "url": "git+https://github.com/commitizen/cz-cli.git"
   },
   "keywords": [
     "commit",
@@ -50,6 +50,7 @@
     "@babel/preset-env": "8.1.4",
     "@babel/register": "8.1.2",
     "@istanbuljs/nyc-config-babel": "3.0.0",
+    "@semantic-release/exec": "7.1.0",
     "babel-plugin-istanbul": "8.0.0",
     "chai": "6.3.0",
     "conventional-changelog-conventionalcommits": "10.4.1",
@@ -96,6 +97,30 @@
     "url": "https://opencollective.com/commitizen"
   },
   "release": {
-    "preset": "conventionalcommits"
+    "preset": "conventionalcommits",
+    "plugins": [
+      "@semantic-release/commit-analyzer",
+      "@semantic-release/release-notes-generator",
+      [
+        "@semantic-release/npm",
+        {
+          "npmPublish": false
+        }
+      ],
+      [
+        "@semantic-release/exec",
+        {
+          "publishCmd": "npm stage publish --tag latest --provenance --loglevel verbose"
+        }
+      ],
+      [
+        "@semantic-release/github",
+        {
+          "draftRelease": true,
+          "successComment": false,
+          "releasedLabels": false
+        }
+      ]
+    ]
   }
 }
