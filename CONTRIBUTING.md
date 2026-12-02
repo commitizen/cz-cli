@@ -6,7 +6,7 @@ Thanks for considering a contribution to commitizen!
 
 * **Node.js 22.18+, 24.11+ or 26.** Developing commitizen needs a newer Node.js
   than using it: Babel 8 requires `^22.18.0 || >=24.11.0`. Installing
-  commitizen itself only needs Node.js 22.12 or newer.
+  commitizen itself only needs Node.js 22.13 or newer.
   The supported development range is declared in `devEngines.runtime` in
   `package.json`, and pnpm refuses to install with a Node.js outside it. If your
   `node` is managed by pnpm, pnpm picks a matching version for this repository
