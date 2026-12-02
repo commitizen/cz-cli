@@ -1,5 +1,5 @@
-import childProcess from 'child_process';
-import path from 'path';
+import childProcess from 'node:child_process';
+import path from 'node:path';
 import * as configLoader from './configLoader';
 import * as adapter from './adapter';
 
@@ -50,7 +50,7 @@ const defaultInitOptions = {
  */
 function init (repoPath, adapterNpmName, {
   save = false,
-  saveDev = true,
+  saveDev = !save,
   saveExact = false,
   force = false,
   yarn = false,
@@ -69,7 +69,7 @@ function init (repoPath, adapterNpmName, {
   const packageManager = yarn ? 'yarn' : pnpm ? 'pnpm' : 'npm';
 
   // Get the npm string mappings based on the arguments provided
-  const stringMappings = getInstallStringMappings({ save, dev, saveDev, saveExact, force }, packageManager);
+  const stringMappings = getInstallStringMappings({ save, dev, saveDev, exact, saveExact, force }, packageManager);
 
   // Generate a string that represents the npm install command
   const installAdapterCommand = generateInstallAdapterCommand(stringMappings, adapterNpmName, packageManager);

@@ -1,4 +1,4 @@
-import path from 'path';
+import path from 'node:path';
 
 import { findup, getContent } from '../configLoader';
 import { isInTest } from '../common/util.js';

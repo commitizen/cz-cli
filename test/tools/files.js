@@ -1,6 +1,5 @@
-import fs from 'fs';
-import path from 'path';
-import _ from 'lodash';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export {
   writeFilesToPath
@@ -13,7 +12,7 @@ export {
  * object has properties filename and contents.
  */
 function writeFilesToPath (files, directoryPath) {
-  _.forOwn(files, function (key, value) {
-    fs.writeFileSync(path.resolve(directoryPath, files[value].filename), files[value].contents);
+  Object.values(files).forEach((file) => {
+    fs.writeFileSync(path.resolve(directoryPath, file.filename), file.contents);
   });
 }

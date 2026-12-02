@@ -39,5 +39,9 @@ describe('parsers', () => {
     it('should parse out the --hook option', () => {
       expect(commitizenParser.parse(['--hook'])).to.deep.equal({ _: [], hook: true })
     });
+    it('should expose kebab-case init flags under the camelCase names init() reads', () => {
+      const parsed = commitizenParser.parse(['init', 'cz-foo', '--save-dev', '--save-exact', '--include-commitizen']);
+      expect(parsed).to.include({ saveDev: true, saveExact: true, includeCommitizen: true });
+    });
   });
 });

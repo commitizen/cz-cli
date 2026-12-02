@@ -15,6 +15,12 @@ let { config, repo, clean, util } = bootstrap();
 before(function () {
   // Creates the temp path
   clean.before(config.paths.tmp);
+
+  // A parent `npm run` exports npm_config_* (e.g. save-exact) to child
+  // processes; keep that from leaking into the end-user repo installs.
+  Object.keys(process.env)
+    .filter((key) => /^npm_config_save/i.test(key))
+    .forEach((key) => { delete process.env[key]; });
 });
 
 beforeEach(function () {
@@ -120,11 +126,8 @@ describe('init', function () {
     // It should satisfy the requirements of a range
     expect(semver.validRange(range)).to.not.equal(null);
 
-    // // But you CAN NOT increment a range
-    // expect(semver.inc(range, 'major')).to.equal(null);
-    // TODO: We need to figure out how to check if the repo has save exact set
-    // in the config before we can re-enable this. The --save-exact setting
-    // in our package.json breaks this test
+    // But you CAN NOT increment a range
+    expect(semver.inc(range, 'major')).to.equal(null);
 
   });
 
@@ -168,8 +171,8 @@ describe('init', function () {
     // It should satisfy the requirements of a range
     expect(semver.validRange(range)).to.not.equal(null);
 
-    // But you CAN increment a single version
-    expect(semver.inc(range, 'major')).not.to.equal(null);
+    // But you CAN NOT increment a range (no --save-exact was given)
+    expect(semver.inc(range, 'major')).to.equal(null);
 
   });
 
@@ -276,11 +279,8 @@ describe('init', function () {
         // It should satisfy the requirements of a range
         expect(semver.validRange(range)).to.not.equal(null);
 
-        // // But you CAN NOT increment a range
-        // expect(semver.inc(range, 'major')).to.equal(null);
-        // TODO: We need to figure out how to check if the repo has save exact set
-        // in the config before we can re-enable this. The --save-exact setting
-        // in our package.json breaks this test
+        // But you CAN NOT increment a range
+        expect(semver.inc(range, 'major')).to.equal(null);
       });
 
       it(`installs an adapter with ${packageManger} --exact`, function () {

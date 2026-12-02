@@ -1,8 +1,8 @@
-import { execSync, spawn } from 'child_process';
+import { execSync, spawn } from 'node:child_process';
 
-import path from 'path';
+import path from 'node:path';
 
-import { writeFileSync, openSync, closeSync } from 'fs';
+import { writeFileSync, openSync, closeSync } from 'node:fs';
 
 import dedent from 'dedent';
 

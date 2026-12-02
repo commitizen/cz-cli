@@ -1,7 +1,9 @@
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export {
+  findNearestNodeModules,
+  findPackageRoot,
   getParsedJsonFromFile,
   getParsedPackageJsonFromPath,
   isFunction,
@@ -45,4 +47,42 @@ function isFunction (functionToCheck) {
 
 function isInTest () {
   return typeof global.it === 'function';
+}
+
+/**
+ * Walks up from `start` (inclusive) to the nearest directory containing a
+ * package.json and returns it. Throws if there is none.
+ */
+function findPackageRoot (start) {
+  let dir = path.resolve(start);
+  for (;;) {
+    if (fs.existsSync(path.join(dir, 'package.json'))) {
+      return dir;
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) {
+      throw new Error('package.json not found in path');
+    }
+    dir = parent;
+  }
+}
+
+/**
+ * Finds the nearest node_modules directory at or above `cwd` and returns it
+ * relative to `cwd` (e.g. 'node_modules' or '../node_modules'), or undefined
+ * if there is none.
+ */
+function findNearestNodeModules (cwd = process.cwd()) {
+  let dir = path.resolve(cwd);
+  for (;;) {
+    const candidate = path.join(dir, 'node_modules');
+    if (fs.existsSync(candidate)) {
+      return path.relative(cwd, candidate);
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) {
+      return undefined;
+    }
+    dir = parent;
+  }
 }

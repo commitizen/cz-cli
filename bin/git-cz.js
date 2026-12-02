@@ -1,4 +1,4 @@
-var path = require('path');
+var path = require('node:path');
 
 process.on('uncaughtException', function (err) {
   console.error(err.message || err);

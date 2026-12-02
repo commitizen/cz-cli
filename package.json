@@ -1,28 +1,25 @@
 {
   "name": "commitizen",
-  "version": "0.0.4",
+  "version": "0.0.3",
   "description": "Git commit, but play nice with conventions.",
   "main": "dist/index.js",
+  "packageManager": "pnpm@12.16.1",
   "scripts": {
-    "check-coverage": "nyc check-coverage --statements 80 --branches 80 --functions 80 --lines 80 ",
+    "check-coverage": "nyc check-coverage --statements 100 --branches 100 --functions 100 --lines 100",
     "commit": "node bin/git-cz",
     "build": "babel src --out-dir dist",
     "build:watch": "babel --watch src --out-dir dist",
-    "prepare": "not-in-install && npm run build || true",
-    "report-coverage": "nyc report --reporter=lcov | codecov",
+    "prepare": "babel src --out-dir dist && (husky || true)",
     "write-coverage": "nyc report --reporter=lcov --reporter=cobertura --reporter=html",
-    "semantic-release": "npx semantic-release",
-    "start": "npm run test:watch",
-    "test-actual": "mocha --reporter=mocha-multi-reporters --reporter-options configFile=./test/mochareporters.json test/tests/index.js",
-    "test": "nyc --require @babel/register npm run test-actual",
-    "test:watch": "nodemon -q --ignore test/.tmp/ --ignore test/artifacts/ --ignore coverage/ --exec \"npm run test\" --"
+    "semantic-release": "semantic-release",
+    "start": "pnpm run test:watch",
+    "test-actual": "mocha --require @babel/register --reporter ./test/reporters/multi-reporter.cjs --reporter-option output=./junit-testresults.xml test/tests/index.js",
+    "test": "nyc --require @babel/register pnpm run test-actual",
+    "test:watch": "mocha --require @babel/register --watch --watch-files src,test test/tests/index.js"
   },
   "config": {
     "commitizen": {
       "path": "./node_modules/cz-conventional-changelog"
-    },
-    "ghooks": {
-      "pre-commit": "npm run test && npm run check-coverage"
     }
   },
   "homepage": "https://github.com/commitizen/cz-cli",
@@ -48,56 +45,51 @@
   "author": "Jim Cummins <jimthedev@gmail.com> (https://github.com/jimthedev)",
   "license": "MIT",
   "devDependencies": {
-    "@babel/cli": "7.29.7",
-    "@babel/core": "7.29.16",
-    "@babel/plugin-proposal-object-rest-spread": "7.20.7",
-    "@babel/preset-env": "7.29.14",
-    "@babel/register": "7.29.13",
+    "@babel/cli": "8.1.4",
+    "@babel/core": "8.1.4",
+    "@babel/preset-env": "8.1.4",
+    "@babel/register": "8.1.2",
     "@istanbuljs/nyc-config-babel": "3.0.0",
-    "babel-plugin-istanbul": "6.1.1",
-    "chai": "4.5.0",
-    "codecov": "3.8.3",
-    "conventional-changelog-conventionalcommits": "4.6.3",
+    "babel-plugin-istanbul": "8.0.0",
+    "chai": "6.3.0",
+    "conventional-changelog-conventionalcommits": "10.4.1",
     "cz-conventional-changelog-default-export": "0.0.0-semantically-released.1",
-    "ghooks": "2.0.4",
-    "in-publish": "2.0.1",
-    "mocha": "9.2.2",
-    "mocha-junit-reporter": "1.23.3",
-    "mocha-multi-reporters": "1.5.2",
-    "nodemon": "2.0.22",
-    "nyc": "15.1.0",
+    "husky": "9.1.7",
+    "mocha": "12.0.3",
+    "npm-cli": "npm:npm@11.21.3",
+    "nyc": "18.0.0",
     "proxyquire": "2.1.3",
-    "semantic-release": "25.0.9",
+    "semantic-release": "26.0.1",
     "semver": "7.8.6",
-    "sinon": "12.0.1",
-    "uuid": "8.3.2"
+    "sinon": "22.1.0",
+    "yarn-cli": "npm:yarn@1.22.22"
   },
   "dependencies": {
     "cachedir": "2.4.0",
     "cz-conventional-changelog": "3.3.0",
-    "dedent": "0.7.0",
-    "detect-indent": "6.1.0",
-    "find-node-modules": "^2.1.2",
-    "find-root": "1.1.0",
-    "fs-extra": "9.1.0",
-    "glob": "7.2.3",
+    "dedent": "1.7.2",
+    "detect-indent": "7.0.2",
+    "glob": "15.0.0",
     "inquirer": "8.2.7",
-    "is-utf8": "^0.2.1",
-    "lodash": "4.18.1",
     "minimist": "1.2.8",
-    "strip-bom": "4.0.0",
-    "strip-json-comments": "3.1.1"
+    "strip-json-comments": "5.1.0"
   },
   "nyc": {
     "extends": "@istanbuljs/nyc-config-babel",
     "exclude": [
-      "src/cli",
       "test"
     ]
   },
   "engineStrict": true,
   "engines": {
-    "node": ">= 18"
+    "node": ">= 22.12"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^22.18.0 || ^24.11.0 || ^26.0.0",
+      "onFail": "error"
+    }
   },
   "collective": {
     "type": "opencollective",

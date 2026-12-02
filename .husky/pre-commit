@@ -1,0 +1,1 @@
+pnpm test && pnpm run check-coverage

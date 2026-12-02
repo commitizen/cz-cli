@@ -1,11 +1,9 @@
-import childProcess from 'child_process';
-import path from 'path';
-import fs from 'fs';
-import findNodeModules from 'find-node-modules';
-import _ from 'lodash';
+import childProcess from 'node:child_process';
+import path from 'node:path';
+import fs from 'node:fs';
 import detectIndent from 'detect-indent';
 
-import { isFunction } from '../common/util';
+import { findNearestNodeModules, isFunction } from '../common/util';
 
 export {
   addPathToAdapterConfig,
@@ -46,11 +44,23 @@ function addPathToAdapterConfig (cliPath, repoPath, adapterNpmName) {
   // tries to detect the indentation and falls back to a default if it can't
   let indent = detectIndent(packageJsonString).indent || '  ';
   let packageJsonContent = JSON.parse(packageJsonString);
-  let newPackageJsonContent = '';
-  if (_.get(packageJsonContent, 'config.commitizen.path') !== adapterNpmName) {
-    newPackageJsonContent = _.merge(packageJsonContent, commitizenAdapterConfig);
+  let currentAdapterPath = packageJsonContent.config?.commitizen?.path;
+
+  // Already pointing at this adapter (bare name or ./node_modules path): leave
+  // package.json untouched.
+  if (currentAdapterPath === adapterNpmName || currentAdapterPath === commitizenAdapterConfig.config.commitizen.path) {
+    return;
   }
-  fs.writeFileSync(packageJsonPath, JSON.stringify(newPackageJsonContent, null, indent) + '\n');
+
+  // Set config.commitizen.path, keeping any other config / commitizen keys.
+  packageJsonContent.config = {
+    ...packageJsonContent.config,
+    commitizen: {
+      ...packageJsonContent.config?.commitizen,
+      path: commitizenAdapterConfig.config.commitizen.path
+    }
+  };
+  fs.writeFileSync(packageJsonPath, JSON.stringify(packageJsonContent, null, indent) + '\n');
 }
 
 /*
@@ -86,14 +96,16 @@ function generateInstallAdapterCommand(stringMappings, adapterNpmName, packageMa
  */
 function getNearestNodeModulesDirectory (options) {
 
-  // Get the nearest node_modules directories to the current working directory
-  let nodeModulesDirectories = findNodeModules(options);
+  // Get the nearest node_modules directory to the current working directory
+  // (or options / options.cwd), relative to that directory
+  let cwd = typeof options === 'string' ? options : options?.cwd;
+  let nodeModulesDirectory = findNearestNodeModules(cwd);
 
   // Make sure we find a node_modules folder
 
   /* istanbul ignore else */
-  if (nodeModulesDirectories && nodeModulesDirectories.length > 0) {
-    return nodeModulesDirectories[0];
+  if (nodeModulesDirectory !== undefined) {
+    return nodeModulesDirectory;
   } else {
     console.error(`Error: Could not locate node_modules in your project's root directory. Did you forget to npm init or npm install?`)
   }
@@ -124,7 +136,10 @@ function getInstallStringMappings({ save, dev, saveDev, exact, saveExact, force 
   const pnpm = new Map()
     .set('save', save && !saveDev ? '--save-prod' : undefined)
     .set('dev', saveDev ? '--save-dev' : undefined)
-    .set('exact', saveExact ? '--save-exact' : undefined);
+    .set('exact', exact || saveExact ? '--save-exact' : undefined)
+    // pnpm >= 10 turns "ignored build scripts" into a hard error; commitizen
+    // adapters never need their dependencies' install scripts to run.
+    .set('ignoreScripts', '--ignore-scripts');
 
   const map = { npm, yarn, pnpm };
 

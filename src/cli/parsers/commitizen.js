@@ -12,7 +12,13 @@ export {
 function parse (rawGitArgs) {
 
    var args = minimist(rawGitArgs, {
-     boolean: true
+     boolean: true,
+     // minimist does not camelCase, but init() reads camelCase option names.
+     alias: {
+       'save-dev': 'saveDev',
+       'save-exact': 'saveExact',
+       'include-commitizen': 'includeCommitizen'
+     }
    });
 
    return args;

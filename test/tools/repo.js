@@ -1,5 +1,5 @@
-import childProcess from 'child_process';
-import fs from 'fs';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export {
   createEmpty,
@@ -9,9 +9,21 @@ export {
 /**
  * Create an empty repo
  */
-function createEmpty (path) {
-  fs.mkdirSync(path, { recursive: true });
-  childProcess.spawnSync('npm', ['init', '--force', '--yes'], { cwd: path, shell: true });
+function createEmpty (repoPath) {
+  fs.mkdirSync(repoPath, { recursive: true });
+  // Equivalent of `npm init --yes`, written directly so setup doesn't depend on
+  // a package manager (a missing npm used to fail silently here).
+  const packageJson = {
+    name: path.basename(repoPath),
+    version: '1.0.0',
+    description: '',
+    main: 'index.js',
+    scripts: { test: 'echo "Error: no test specified" && exit 1' },
+    keywords: [],
+    author: '',
+    license: 'ISC'
+  };
+  fs.writeFileSync(path.join(repoPath, 'package.json'), JSON.stringify(packageJson, null, 2) + '\n');
 }
 
 /**
