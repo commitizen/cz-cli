@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { EventEmitter } from 'events';
+import { EventEmitter } from 'node:events';
 import proxyquire from 'proxyquire';
 import sinon from 'sinon';
 
@@ -190,7 +190,7 @@ describe('cli', () => {
       errorStub = sinon.stub(console, 'error');
 
       git = proxyquire('../../src/cli/strategies/git', {
-        child_process: fakeChildProcess
+        'node:child_process': fakeChildProcess
       }).default;
     });
 
@@ -233,7 +233,6 @@ describe('cli', () => {
         '../parsers': fakeParsers,
         '../../commitizen': fakeCommitizen,
         './git': fakeGitStrategy,
-        'find-root': fakeFindRoot,
         inquirer: fakeInquirer,
         '../../common/util': fakeUtil
       }).default;
@@ -249,6 +248,7 @@ describe('cli', () => {
       fakeFindRoot = sinon.stub().returns('/adapter/root');
       fakeInquirer = {};
       fakeUtil = {
+        findPackageRoot: fakeFindRoot,
         getParsedPackageJsonFromPath: sinon.stub().returns({ name: 'cz-fake', version: '1.0.0' })
       };
       fakeCommitizen = {

@@ -1,4 +1,4 @@
-import path from 'path';
+import path from 'node:path';
 import { expect } from 'chai';
 import proxyquire from 'proxyquire';
 import sinon from 'sinon';
@@ -9,7 +9,7 @@ const cachePath = path.join('/cache/dir', 'commitizen.json');
 
 describe('commitizen commit (unit)', () => {
 
-  let gitCommit, cache, ensureDir, logStub, errorStub, load;
+  let gitCommit, cache, mkdir, logStub, errorStub, load;
 
   beforeEach(() => {
     gitCommit = sinon.stub();
@@ -17,13 +17,13 @@ describe('commitizen commit (unit)', () => {
       getCacheValueSync: sinon.stub(),
       setCacheValueSync: sinon.stub()
     };
-    ensureDir = sinon.stub().callsArgWith(1, null);
+    mkdir = sinon.stub().callsArgWith(2, null);
     logStub = sinon.stub(console, 'log');
     errorStub = sinon.stub(console, 'error');
 
     load = () => proxyquire('../../src/commitizen/commit', {
       cachedir: () => '/cache/dir',
-      'fs-extra': { ensureDir },
+      'node:fs': { mkdir },
       '../git': { commit: gitCommit },
       './cache': cache
     }).default;
@@ -35,7 +35,7 @@ describe('commitizen commit (unit)', () => {
   });
 
   it('logs and bails when the cache directory cannot be created', () => {
-    ensureDir.callsArgWith(1, new Error('EACCES'));
+    mkdir.callsArgWith(2, new Error('EACCES'));
     const done = sinon.spy();
 
     load()({}, '/repo', () => {}, {}, done);

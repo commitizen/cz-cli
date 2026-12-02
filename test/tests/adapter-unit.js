@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 import proxyquire from 'proxyquire';
+import sinon from 'sinon';
 
 import {
   generateInstallAdapterCommand,
@@ -35,9 +36,10 @@ describe('adapter (unit)', () => {
         .to.equal('--save-dev --save-exact --ignore-scripts');
     });
 
-    it('pnpm keys --save-exact off `exact`, not `saveExact`', () => {
+    it('pnpm adds --save-exact for either `exact` or `saveExact`', () => {
       expect(flags(getInstallStringMappings({ exact: true }, 'pnpm'))).to.contain('--save-exact');
-      expect(flags(getInstallStringMappings({ saveExact: true }, 'pnpm'))).to.not.contain('--save-exact');
+      expect(flags(getInstallStringMappings({ saveExact: true }, 'pnpm'))).to.contain('--save-exact');
+      expect(flags(getInstallStringMappings({}, 'pnpm'))).to.not.contain('--save-exact');
     });
 
     it('falls back to the npm mapping for an unknown package manager', () => {
@@ -70,12 +72,36 @@ describe('adapter (unit)', () => {
     });
   });
 
+  describe('getNearestNodeModulesDirectory', () => {
+    function run (options) {
+      const findNearestNodeModules = sinon.stub().returns('node_modules');
+      const { getNearestNodeModulesDirectory } = proxyquire('../../src/commitizen/adapter', {
+        '../common/util': { findNearestNodeModules }
+      });
+      return { result: getNearestNodeModulesDirectory(options), findNearestNodeModules };
+    }
+
+    it('searches from the current directory when no options are given', () => {
+      const { result, findNearestNodeModules } = run();
+      expect(result).to.equal('node_modules');
+      expect(findNearestNodeModules.calledWithExactly(undefined)).to.equal(true);
+    });
+
+    it('accepts a directory string', () => {
+      expect(run('/some/dir').findNearestNodeModules.calledWithExactly('/some/dir')).to.equal(true);
+    });
+
+    it('accepts an options object with cwd', () => {
+      expect(run({ cwd: '/some/dir' }).findNearestNodeModules.calledWithExactly('/some/dir')).to.equal(true);
+    });
+  });
+
   describe('addPathToAdapterConfig', () => {
     function run (packageJsonString, adapterNpmName) {
       let written;
       const { addPathToAdapterConfig } = proxyquire('../../src/commitizen/adapter', {
-        'find-node-modules': () => ['node_modules'],
-        fs: {
+        '../common/util': { findNearestNodeModules: () => 'node_modules' },
+        'node:fs': {
           readFileSync: () => packageJsonString,
           writeFileSync: (_p, contents) => { written = contents; }
         }
@@ -98,12 +124,14 @@ describe('adapter (unit)', () => {
       );
     });
 
-    it('does not merge when config.commitizen.path already matches the adapter name', () => {
-      // Current behaviour: the guard compares against the bare npm name (not the
-      // "./node_modules/<name>" form), and when it matches nothing is merged so
-      // an empty string is serialised. Locked in here to catch a regression.
+    it('leaves package.json untouched when the bare adapter name is already configured', () => {
       const written = run('{"config":{"commitizen":{"path":"cz-foo"}}}', 'cz-foo');
-      expect(written).to.equal('""\n');
+      expect(written).to.equal(undefined);
+    });
+
+    it('leaves package.json untouched when the ./node_modules adapter path is already configured', () => {
+      const written = run('{"config":{"commitizen":{"path":"./node_modules/cz-foo"}}}', 'cz-foo');
+      expect(written).to.equal(undefined);
     });
   });
 });

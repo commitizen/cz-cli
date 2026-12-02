@@ -1,37 +1,69 @@
 # Contribution guide
 
+Thanks for considering a contribution to commitizen!
+
+## Prerequisites
+
+* **Node.js 22.18+, 24.11+ or 26.** Developing commitizen needs a newer Node.js
+  than using it: Babel 8 requires `^22.18.0 || >=24.11.0`. Installing
+  commitizen itself only needs Node.js 22.12 or newer.
+  The supported development range is declared in `devEngines.runtime` in
+  `package.json`, and pnpm refuses to install with a Node.js outside it. If your
+  `node` is managed by pnpm, pnpm picks a matching version for this repository
+  automatically.
+* **pnpm 12.** Install it with the [pnpm installation guide](https://pnpm.io/installation).
+  The exact version is pinned in the `packageManager` field of `package.json`.
+
+You don't need npm or yarn installed. The tests that exercise
+`commitizen init --npm/--yarn/--pnpm` use the npm and yarn versions pinned in
+`devDependencies` (`npm-cli` and `yarn-cli`).
+
 ## Developing commitizen
 
-You consider contributing changes to commitizen – thank you!
-Please consider these guidelines when filing a pull request:
+```sh
+pnpm install          # also builds dist/ and installs the git hooks
+pnpm build            # rebuild dist/ from src/
+pnpm test             # full test suite with coverage
+pnpm run check-coverage
+pnpm run test:watch   # re-run the tests when src/ or test/ changes (no coverage)
+```
 
-*  Commits follow the [Angular commit convention](https://github.com/angular/angular.js/blob/master/DEVELOPERS.md#-git-commit-guidelines)
-*  JavaScript is written using ES2015 features
-*  2 spaces indentation
-*  Features and bug fixes should be covered by test cases
+* The test suite runs real `npm`, `yarn` and `pnpm` installs, so it needs
+  network access. Each run works in its own temporary directory under your OS
+  temp folder (`cz-cli-test-*`), so test runs can't interfere with each other or
+  with your checkout.
+* Coverage must stay at 100% for statements, branches, functions and lines.
+  The pre-commit hook and CI both run `pnpm test && pnpm run check-coverage`.
+* To make commits with commitizen itself, run `pnpm commit`.
+
+## Code guidelines
+
+* Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
+* Source in `src/` is modern JavaScript using ES module syntax. Babel compiles
+  it to **CommonJS** in `dist/`, and it has to stay CommonJS: adapters and other
+  consumers load commitizen with `require('commitizen')`.
+* Import Node.js built-ins with the `node:` prefix (`import fs from 'node:fs'`).
+* Prefer Node.js built-ins over adding a dependency.
+* 2 spaces indentation.
+* Features and bug fixes should be covered by tests.
 
 ## Creating releases
 
 commitizen uses [semantic-release](https://github.com/semantic-release/semantic-release)
-to release new versions automatically.
+to release new versions automatically. The release workflow runs on Node.js 26,
+which semantic-release requires.
 
-*  Commits of type `fix` will trigger bugfix releases, think `0.0.1`
-*  Commits of type `feat` will trigger feature releases, think `0.1.0`
-*  Commits with `BREAKING CHANGE` in body or footer will trigger breaking releases, think `1.0.0`
+* Commits of type `fix` will trigger bugfix releases, think `0.0.1`
+* Commits of type `feat` will trigger feature releases, think `0.1.0`
+* Commits with `BREAKING CHANGE` in body or footer will trigger breaking releases, think `1.0.0`
 
 All other commit types will trigger no new release.
 
 ## Gotchas
 
-### Atom removes lines with just spaces, breaking tests
+### Editors that strip trailing whitespace can break tests
 
-When using Atom, if you edit some of our tests, atom will remove the whitespace on some lines. Unfortunately we wanted this whitespace to
-able to test multiline commits and their difference across operating
-systems. Atom has decided to keep the stripping of whitespace as a
-default. Although we understand this decision, it has the unfortunate
-side effect of editing parts of the file that you might not have
-intended. We think this should be left up to more configurable tools
-like eslint.
-
-For now, in order to work around this, you can take the steps outlined
-[here](https://github.com/atom/whitespace/issues/10#issuecomment-85183781) to temporarily disable automatic whitespace removal in Atom.
+Some tests deliberately contain lines with only whitespace, to check how
+multiline commit messages behave across operating systems. If your editor
+strips trailing whitespace on save, turn that off for `test/` before editing
+those files, or the tests will change in ways you didn't intend.

@@ -1,6 +1,6 @@
-import * as path from 'path';
-import fs from 'fs-extra';
-import { v4 as uuidv4} from 'uuid';
+import * as path from 'node:path';
+import fs from 'node:fs';
+import { randomUUID as uuidv4 } from 'node:crypto';
 
 export {
   before,
@@ -42,7 +42,8 @@ function archive (tmpPath, testSuiteRunId) {
   // Skip node_modules: it is large and slow to copy, and on Windows pnpm's
   // nested junctions under .pnpm make later directory walks over the artifacts
   // tree (e.g. Azure's PublishTestResults glob) fail with EPERM.
-  fs.copySync(tmpPath, destinationPath, {
+  fs.cpSync(tmpPath, destinationPath, {
+    recursive: true,
     filter: (src) => !src.split(path.sep).includes('node_modules')
   });
 }
@@ -116,11 +117,11 @@ function isNormalNonZeroInteger (str) {
 function keep (basePath, paths, n) {
 
   for (let i = paths.length; i > n; i--) {
-    fs.removeSync(path.resolve(basePath, paths[i - 1]));
+    fs.rmSync(path.resolve(basePath, paths[i - 1]), { recursive: true, force: true });
   }
 }
 
 function cleanPath (tmpPath) {
-  fs.removeSync(tmpPath);
+  fs.rmSync(tmpPath, { recursive: true, force: true });
   fs.mkdirSync(tmpPath);
 }

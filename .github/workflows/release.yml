@@ -16,10 +16,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          cache: npm
-          node-version: lts/*
-      - run: npm install -g npm@latest
-      - run: npm clean-install
-      - run: npx semantic-release
+          # semantic-release 26 requires Node >= 26.13
+          node-version: 26
+      # npm@latest is still needed: semantic-release publishes with `npm publish`
+      # (trusted publishing via OIDC).
+      - run: npm install -g npm@latest pnpm@12
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

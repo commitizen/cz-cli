@@ -1,9 +1,8 @@
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import stripJSONComments from 'strip-json-comments';
-import isUTF8 from 'is-utf8';
-import stripBom from 'strip-bom';
+import { isUtf8 } from 'node:buffer';
 
 import { getNormalizedConfig } from '../configLoader';
 
@@ -74,9 +73,11 @@ function readConfigFileContent (configPath) {
 
   let rawBufContent = fs.readFileSync(configPath);
 
-  if (!isUTF8(rawBufContent)) {
+  if (!isUtf8(rawBufContent)) {
     throw new Error(`The config file at "${configPath}" contains invalid charset, expect utf8`);
   }
 
-  return stripBom(rawBufContent.toString("utf8"));
+  const content = rawBufContent.toString("utf8");
+  // Strip a UTF-8 byte order mark, if present.
+  return content.charCodeAt(0) === 0xFEFF ? content.slice(1) : content;
 }

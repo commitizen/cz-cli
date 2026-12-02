@@ -1,6 +1,5 @@
 import inquirer from 'inquirer';
-import findRoot from 'find-root';
-import { getParsedPackageJsonFromPath } from '../../common/util';
+import { findPackageRoot, getParsedPackageJsonFromPath } from '../../common/util';
 import { gitCz as gitCzParser, commitizen as commitizenParser } from '../parsers';
 import { commit, staging, adapter } from '../../commitizen';
 import * as gitStrategy from './git';
@@ -39,7 +38,7 @@ function gitCz (rawGitArgs, environment, adapterConfig) {
   let hookMode = !(typeof parsedCommitizenArgs.hook === 'undefined');
 
   let resolvedAdapterConfigPath = resolveAdapterPath(adapterConfig.path);
-  let resolvedAdapterRootPath = findRoot(resolvedAdapterConfigPath);
+  let resolvedAdapterRootPath = findPackageRoot(resolvedAdapterConfigPath);
   let prompter = getPrompter(adapterConfig.path);
   let shouldStageAllFiles = rawGitArgs.includes('-a') || rawGitArgs.includes('--all');
 

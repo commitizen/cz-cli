@@ -1,5 +1,4 @@
-import fs from 'fs';
-import _ from 'lodash';
+import fs from 'node:fs';
 
 export {
   getCacheValueSync,
@@ -24,7 +23,7 @@ function setCacheValueSync (cachePath, key, value) {
   } catch (e) {
     originalCache = {};
   }
-  var newCache = _.assign(originalCache, {
+  var newCache = Object.assign(originalCache, {
     [key]: value
   });
   fs.writeFileSync(cachePath, JSON.stringify(newCache, null, '  '));

@@ -1,0 +1,7 @@
+# Pin exact versions when adding dependencies (was save-exact in .npmrc, which pnpm no longer reads).
+saveExact: true
+
+allowBuilds:
+  # yarn 1's preinstall only checks for corepack; the test suite runs the
+  # pinned yarn from node_modules/.bin and does not need it.
+  yarn: false

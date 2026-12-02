@@ -1,8 +1,8 @@
-import fs from 'fs';
-import os from 'os';
-import path from 'path';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { expect } from 'chai';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID as uuidv4 } from 'node:crypto';
 
 import { findup, getContent, getNormalizedConfig, loader } from '../../src/configLoader';
 
@@ -21,6 +21,11 @@ describe('configLoader', function () {
 
   it('parses json files with comments', function () {
     expect(getContent('valid-json-rc', fixturesPath))
+      .to.deep.equal({ 'some': 'json' });
+  });
+
+  it('parses rc files that start with a UTF-8 byte order mark', function () {
+    expect(getContent('valid-json-rc-bom', fixturesPath))
       .to.deep.equal({ 'some': 'json' });
   });
 

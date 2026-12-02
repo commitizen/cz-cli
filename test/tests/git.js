@@ -1,4 +1,4 @@
-import { EventEmitter } from 'events';
+import { EventEmitter } from 'node:events';
 import { expect } from 'chai';
 import proxyquire from 'proxyquire';
 import sinon from 'sinon';
@@ -8,7 +8,7 @@ describe('git helpers', () => {
   describe('log', () => {
     it('passes stdout to the callback on success', (done) => {
       const { log } = proxyquire('../../src/git/log', {
-        child_process: { exec: (cmd, opts, cb) => cb(null, 'the log output', '') }
+        'node:child_process': { exec: (cmd, opts, cb) => cb(null, 'the log output', '') }
       });
 
       log('/repo', (out) => {
@@ -20,7 +20,7 @@ describe('git helpers', () => {
     it('throws when git errors', () => {
       const boom = new Error('not a git repository');
       const { log } = proxyquire('../../src/git/log', {
-        child_process: { exec: (cmd, opts, cb) => cb(boom) }
+        'node:child_process': { exec: (cmd, opts, cb) => cb(boom) }
       });
 
       expect(() => log('/repo', () => {})).to.throw(boom);
@@ -30,7 +30,7 @@ describe('git helpers', () => {
   describe('whatChanged', () => {
     it('passes stdout to the callback on success', (done) => {
       const { whatChanged } = proxyquire('../../src/git/whatChanged', {
-        child_process: { exec: (cmd, opts, cb) => cb(null, 'A\tfile.txt', '') }
+        'node:child_process': { exec: (cmd, opts, cb) => cb(null, 'A\tfile.txt', '') }
       });
 
       whatChanged('/repo', (out) => {
@@ -42,7 +42,7 @@ describe('git helpers', () => {
     it('throws when git errors', () => {
       const boom = new Error('bad revision');
       const { whatChanged } = proxyquire('../../src/git/whatChanged', {
-        child_process: { exec: (cmd, opts, cb) => cb(boom) }
+        'node:child_process': { exec: (cmd, opts, cb) => cb(boom) }
       });
 
       expect(() => whatChanged('/repo', () => {})).to.throw(boom);
@@ -57,7 +57,7 @@ describe('git helpers', () => {
       spawn = sinon.stub().returns(child);
       warnStub = sinon.stub(console, 'warn');
       load = () => proxyquire('../../src/git/commit', {
-        child_process: { spawn, execSync: sinon.stub() }
+        'node:child_process': { spawn, execSync: sinon.stub() }
       }).commit;
     });
 
@@ -133,8 +133,8 @@ describe('git helpers', () => {
     it('writes the message to <git-dir>/COMMIT_EDITMSG', (done) => {
       const writes = [];
       const { commit } = proxyquire('../../src/git/commit', {
-        child_process: { execSync: () => '/repo/.git\n', spawn: () => {} },
-        fs: {
+        'node:child_process': { execSync: () => '/repo/.git\n', spawn: () => {} },
+        'node:fs': {
           openSync: () => 42,
           closeSync: () => {},
           writeFileSync: (fd, data) => writes.push([fd, data])
@@ -151,8 +151,8 @@ describe('git helpers', () => {
     it('falls back to "r+" when the file cannot be opened for "w" (Windows hidden files)', (done) => {
       const opened = [];
       const { commit } = proxyquire('../../src/git/commit', {
-        child_process: { execSync: () => '/repo/.git', spawn: () => {} },
-        fs: {
+        'node:child_process': { execSync: () => '/repo/.git', spawn: () => {} },
+        'node:fs': {
           openSync: (p, flags) => {
             opened.push(flags);
             if (flags === 'w') {
@@ -175,8 +175,8 @@ describe('git helpers', () => {
     it('reports the error (and still closes the fd) when the write fails', (done) => {
       let closed = false;
       const { commit } = proxyquire('../../src/git/commit', {
-        child_process: { execSync: () => '/repo/.git', spawn: () => {} },
-        fs: {
+        'node:child_process': { execSync: () => '/repo/.git', spawn: () => {} },
+        'node:fs': {
           openSync: () => 3,
           closeSync: () => { closed = true; },
           writeFileSync: () => { throw new Error('disk full'); }
@@ -193,8 +193,8 @@ describe('git helpers', () => {
 
     it('reports the error when even the "r+" fallback fails', (done) => {
       const { commit } = proxyquire('../../src/git/commit', {
-        child_process: { execSync: () => '/repo/.git', spawn: () => {} },
-        fs: {
+        'node:child_process': { execSync: () => '/repo/.git', spawn: () => {} },
+        'node:fs': {
           openSync: () => { throw new Error('nope'); },
           closeSync: () => {},
           writeFileSync: () => {}

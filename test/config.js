@@ -1,4 +1,12 @@
-import path from 'path';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+// Each test run gets its own scratch directory outside the repo, so concurrent
+// runs can't clobber each other and the end-user repos never pick up this
+// repo's package.json (its commitizen config or its packageManager field).
+// realpath: on macOS os.tmpdir() is a symlink, and git reports real paths.
+const runDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cz-cli-test-')));
 
 /**
  * Modify the testConfig to your liking
@@ -6,17 +14,16 @@ import path from 'path';
 let config = {
   paths: {
     /**
-     * Where to place the artifacts for the last test run.
-     * These are cleared at the beginning of the next test
-     * run.
+     * Scratch space for this test run. Archived artifacts (see
+     * `preserve`) are written next to it, in <runDir>/artifacts.
      */
-    tmp: path.join(__dirname, '/.tmp'),
+    tmp: path.join(runDir, '.tmp'),
 
     /**
      * Where to temporarily store the artifacts for the end
      * user repo.
      */
-    endUserRepo: path.join(__dirname, '/.tmp/enduser-app')
+    endUserRepo: path.join(runDir, '.tmp', 'enduser-app')
   },
 
   /**
@@ -42,7 +49,8 @@ let config = {
    *    false (default)     Keeps no artifacts
    *    true | 'all'        Keeps all artifacts, Warning. See below.
    *
-   * Artifacts are stored in test/artifacts.
+   * Artifacts are stored in the artifacts folder of this run's
+   * cz-cli-test-<random> directory under os.tmpdir().
    *
    * Each run of the test suite is given a unique id and each
    * test is given a unique id.

@@ -1,5 +1,5 @@
-import childProcess from 'child_process';
-import path from 'path';
+import childProcess from 'node:child_process';
+import path from 'node:path';
 import * as configLoader from './configLoader';
 import * as adapter from './adapter';
 
@@ -50,7 +50,7 @@ const defaultInitOptions = {
  */
 function init (repoPath, adapterNpmName, {
   save = false,
-  saveDev = true,
+  saveDev = !save,
   saveExact = false,
   force = false,
   yarn = false,

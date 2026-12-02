@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import path from 'path';
+import path from 'node:path';
 
 // TODO: augment these tests with tests using the actual cli call
 // For now we're just using the library, which is probably fine

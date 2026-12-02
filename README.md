@@ -7,8 +7,7 @@ When you commit with Commitizen, you'll be prompted to fill out any required com
 
 ## Installing the command line tool
 
-Commitizen is currently tested against Node.js 20, 22, 24 & 26, although it may work in
-older versions of Node.js. You should also have npm 9 or greater.
+Commitizen requires Node.js 22.12 or newer and is tested against Node.js 22, 24 & 26.
 
 Installation is as simple as running the following command (if you see `EACCES` error, reading [fixing npm permissions](https://docs.npmjs.com/getting-started/fixing-npm-permissions) may help):
 
