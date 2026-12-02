@@ -59,6 +59,25 @@ which semantic-release requires.
 
 All other commit types will trigger no new release.
 
+Releases are staged, not published straight to npm. When a release commit lands
+on `master`, the release workflow tags the version, runs `npm stage publish`
+(signed in through npm trusted publishing) and creates a draft GitHub release.
+Nothing reaches npm until a maintainer with publish rights approves it with 2FA,
+using npm 12 or newer:
+
+```sh
+npm stage list commitizen
+npm stage download <stage-id>   # optional: inspect the tarball
+npm stage approve <stage-id>
+```
+
+Then publish the draft release at
+https://github.com/commitizen/cz-cli/releases.
+
+To abandon a staged version instead, run `npm stage reject <stage-id>`,
+delete the draft release, and delete its tag (`git push origin :refs/tags/vX.Y.Z`)
+so the next release can reuse the version.
+
 ## Gotchas
 
 ### Editors that strip trailing whitespace can break tests

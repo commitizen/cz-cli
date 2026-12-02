@@ -18,8 +18,9 @@ jobs:
         with:
           # semantic-release 26 requires Node >= 26.13
           node-version: 26
-      # npm@latest is still needed: semantic-release publishes with `npm publish`
-      # (trusted publishing via OIDC).
+      # npm@latest: releases are staged with `npm stage publish` (see
+      # "release" in package.json), signed in through npm trusted publishing
+      # (OIDC). A maintainer approves each staged version with 2FA.
       - run: npm install -g npm@latest pnpm@12
       - run: pnpm install --frozen-lockfile
       - run: pnpm run semantic-release
