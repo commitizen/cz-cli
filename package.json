@@ -70,7 +70,6 @@
     "cz-conventional-changelog": "3.3.0",
     "dedent": "1.7.2",
     "detect-indent": "7.0.2",
-    "glob": "15.0.0",
     "inquirer": "8.2.7",
     "minimist": "1.2.8",
     "strip-json-comments": "5.1.0"

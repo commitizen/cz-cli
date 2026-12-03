@@ -1,5 +1,5 @@
+import fs from 'node:fs';
 import path from 'node:path';
-import { globSync } from 'glob';
 
 export default findup;
 
@@ -11,13 +11,13 @@ function findup (patterns, options, fn) {
     var lastpath;
     var file;
 
-    options = Object.create(options);
-    options.maxDepth = 1;
-    options.cwd = path.resolve(options.cwd);
+    // Node's fs.globSync has no `nocase` option. Callers pass literal file
+    // names, so matching follows the file system's own case sensitivity.
+    options = { cwd: path.resolve(options.cwd) };
 
     do {
         file = patterns.filter(function (pattern) {
-            var configPath = globSync(pattern, options)[0];
+            var configPath = fs.globSync(pattern, options)[0];
 
             if (configPath) {
                 return fn(path.join(options.cwd, configPath));
