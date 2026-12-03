@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+
+# Cancel superseded runs for the same branch or pull request.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        node:
+          - 22
+          - 24
+          - 26
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # The tests create git repositories and commit to them.
+      - run: |
+          git config --global user.email "example@example.com"
+          git config --global user.name "Example Git User"
+
+      # The exact version is pinned in package.json "packageManager".
+      - run: npm install -g pnpm@12
+
+      # `prepare` builds dist/ during install. The init tests drive real
+      # npm/yarn/pnpm installs using the pinned npm-cli/yarn-cli devDependencies.
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm test
+
+      - run: pnpm run check-coverage

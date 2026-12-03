@@ -23,6 +23,10 @@ jobs:
       # (OIDC). A maintainer approves each staged version with 2FA.
       - run: npm install -g npm@latest pnpm@12
       - run: pnpm install --frozen-lockfile
+      - run: |
+          git config --global user.email "example@example.com"
+          git config --global user.name "Example Git User"
+      - run: pnpm test
       - run: pnpm run semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
