@@ -11,7 +11,7 @@ module.exports = (api) => {
         "@babel/preset-env",
         {
           targets: {
-            node: "22.13",
+            node: "22.23.5",
           },
           // Babel 8 no longer converts ES modules to CommonJS by default. dist/
           // must stay CommonJS: adapters and other consumers require('commitizen').
