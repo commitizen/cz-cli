@@ -1,6 +1,6 @@
 {
   "name": "commitizen",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "Git commit, but play nice with conventions.",
   "main": "dist/index.js",
   "packageManager": "pnpm@12.26.0",
@@ -45,10 +45,10 @@
   "author": "Jim Cummins <jimthedev@gmail.com> (https://github.com/jimthedev)",
   "license": "MIT",
   "devDependencies": {
-    "@babel/cli": "8.1.4",
-    "@babel/core": "8.1.4",
-    "@babel/preset-env": "8.1.4",
-    "@babel/register": "8.1.2",
+    "@babel/cli": "8.1.5",
+    "@babel/core": "8.1.5",
+    "@babel/preset-env": "8.1.5",
+    "@babel/register": "8.1.5",
     "@istanbuljs/nyc-config-babel": "3.0.0",
     "@semantic-release/exec": "7.1.0",
     "babel-plugin-istanbul": "8.0.0",
