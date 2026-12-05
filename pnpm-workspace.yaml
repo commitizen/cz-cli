@@ -5,3 +5,11 @@ allowBuilds:
   # yarn 1's preinstall only checks for corepack; the test suite runs the
   # pinned yarn from node_modules/.bin and does not need it.
   yarn: false
+
+# Packages the commitizen maintainers publish skip pnpm's minimumReleaseAge wait
+# (one day by default). They are released through npm staged publishing, so a
+# maintainer approves every version with 2FA before it can be installed.
+minimumReleaseAgeExclude:
+  - commitizen
+  - cz-conventional-changelog
+  - '@commitizen/*'
