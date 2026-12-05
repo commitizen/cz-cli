@@ -1,6 +1,6 @@
 {
   "name": "commitizen",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "Git commit, but play nice with conventions.",
   "main": "dist/index.js",
   "packageManager": "pnpm@12.26.0",
@@ -68,7 +68,7 @@
   "dependencies": {
     "@commitizen/config": "1.0.1",
     "cachedir": "2.4.0",
-    "cz-conventional-changelog": "3.3.0",
+    "cz-conventional-changelog": "6.0.0",
     "dedent": "1.7.2",
     "detect-indent": "7.0.2",
     "inquirer": "8.2.7",
