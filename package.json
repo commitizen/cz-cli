@@ -1,9 +1,9 @@
 {
   "name": "commitizen",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Git commit, but play nice with conventions.",
   "main": "dist/index.js",
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "check-coverage": "nyc check-coverage --statements 100 --branches 100 --functions 100 --lines 100",
     "commit": "node bin/git-cz",
