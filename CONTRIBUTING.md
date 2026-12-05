@@ -85,3 +85,12 @@ Some tests deliberately contain lines with only whitespace, to check how
 multiline commit messages behave across operating systems. If your editor
 strips trailing whitespace on save, turn that off for `test/` before editing
 those files, or the tests will change in ways you didn't intend.
+
+### A commitizen config in your home directory can change test results
+
+Config loading comes from `@commitizen/config`, which falls back to `.czrc`,
+`.cz.json` or `package.json` in your home directory when a project has none.
+Unlike commitizen's old built-in loader, it doesn't skip that step while tests
+run. If you have one of those files in your home directory, the `init` tests
+may see an adapter as already configured. Rename the file while you run the
+tests.

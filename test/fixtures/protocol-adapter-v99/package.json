@@ -1,0 +1,9 @@
+{
+  "name": "cz-test-protocol-adapter-v99",
+  "version": "1.0.0",
+  "main": "bin.js",
+  "commitizenAdapter": {
+    "protocol": [99],
+    "bin": "./bin.js"
+  }
+}

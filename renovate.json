@@ -1,5 +1,17 @@
 {
   "extends": [
     "github>commitizen/commitizen-renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "Adapters receive commitizen's inquirer 8 instance and many rely on its API, so inquirer stays on major version 8.",
+      "matchPackageNames": [
+        "inquirer"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    }
   ]
 }

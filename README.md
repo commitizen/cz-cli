@@ -26,8 +26,10 @@ Simply use `git cz` or just `cz` instead of `git commit` when committing. You ca
 _Alternatively_, if you are using **npm 5.2+** you can [use `npx`](https://medium.com/@maybekatz/introducing-npx-an-npm-package-runner-55f7d4bd282b) instead of installing globally:
 
 ```sh
-npx cz
+npx --no -- cz
 ```
+
+`--no` stops npx from downloading anything when commitizen isn't installed in the project. Without it, npx would fetch an unrelated npm package that is also named `cz`. With pnpm, use `pnpm exec cz`.
 
 or as an npm script:
 
@@ -44,7 +46,7 @@ When you're working in a Commitizen-friendly repository, you'll be prompted to f
 
 ### If your repo is NOT Commitizen friendly:
 
-If you're **not** working in a Commitizen-friendly repository, then `git cz` will work just the same as `git commit`, but `npx cz` will use the [streamich/git-cz](https://github.com/streamich/git-cz) adapter. To fix this, you need to first [make your repo Commitizen friendly](#making-your-repo-commitizen-friendly)
+If you're **not** working in a Commitizen-friendly repository, then `git cz` will work just the same as `git commit`. To fix this, you need to first [make your repo Commitizen friendly](#making-your-repo-commitizen-friendly)
 
 ## Making your repo Commitizen friendly
 
@@ -162,7 +164,7 @@ For `husky` users, add the following configuration to the project's `package.jso
 ```json
 "husky": {
   "hooks": {
-    "prepare-commit-msg": "exec < /dev/tty && npx cz --hook || true"
+    "prepare-commit-msg": "exec < /dev/tty && npx --no -- cz --hook || true"
   }
 }
 ```
@@ -283,7 +285,84 @@ We know that every project and build process has different requirements, so we'v
 - [cz-vinyl](https://github.com/Exlint/cz-vinyl)
 - [commit-jazzer](https://github.com/Zilero232/commit-jazzer)
 
-To create an adapter, just fork one of these great adapters and modify it to suit your needs. We pass you an instance of [Inquirer.js](https://github.com/SBoudrias/Inquirer.js/), but you can capture input using whatever means necessary. Just call the `commit` callback with a string and we'll be happy. Publish it to npm, and you'll be all set!
+### Writing an adapter
+
+An adapter can work in one of two ways.
+
+**As a program (adapter protocol).** Commitizen runs your adapter as its own
+Node.js program, so you can use any prompt library, ES modules and top-level
+`await`, and you don't need to depend on `commitizen`. Declare it in the
+adapter's `package.json`:
+
+```json
+{
+  "main": "./bin.js",
+  "commitizenAdapter": {
+    "protocol": [1],
+    "bin": "./bin.js"
+  }
+}
+```
+
+Commitizen runs `bin` with the same Node.js and your terminal, and sets:
+
+| Variable | Meaning |
+|---|---|
+| `CZ_PROTOCOL` | The protocol version, currently `1`. |
+| `CZ_MESSAGE_FILE` | An empty file. Write the commit message to it. |
+| `CZ_CONFIG_FILE` | A JSON file with the project's commitizen config (`config.commitizen`, `.czrc` or `.cz.json`). |
+| `CZ_GIT_ROOT` | The repository root. |
+
+Exit with 0 after writing the message and commitizen commits it, including
+`--hook` and `--retry` support. Exit with 0 without writing anything to cancel,
+or exit non-zero to abort; commitizen exits with the same status. `main` must
+point at a file that exists, because commitizen resolves the adapter path the
+same way for every adapter. See [examples/protocol-adapter](examples/protocol-adapter)
+for a complete adapter with no dependencies.
+
+**As a module (original API).** Export a `prompter(cz, commit)` function.
+Commitizen loads the module with `require()` and passes an instance of
+[Inquirer.js](https://github.com/SBoudrias/Inquirer.js/) 8, though you can
+capture input using whatever means necessary. Call the `commit` callback with a
+string and we'll be happy. Existing adapters keep working this way.
+
+Publish your adapter to npm, and you'll be all set!
+
+## Security: risks and how to reduce them
+
+Commitizen runs code from your project's dependencies, and sometimes from the repository itself. Plain `git commit` doesn't. This section explains the risks and what you can do about each.
+
+### Risks
+
+- **An adapter runs with your full permissions.** Commitizen runs the adapter named in `config.commitizen.path`, either inside its own process (a `prompter` adapter) or as a separate program (a protocol adapter). Either way it runs as you. It can read your files, SSH keys and environment variables (including tokens), change your working tree and staged files, and run git. Commitizen can't limit what an adapter does.
+- **A repository can bring its own adapter.** `config.commitizen.path` can name a file inside the repository, such as `./tools/adapter.js`. Running `git cz` in a repository you've just cloned can then run that repository's code, just as `npm test` would.
+- **An adapter can change what gets committed.** Commitizen commits whatever is staged when the adapter finishes.
+- **Some adapters send data elsewhere.** Adapters that integrate with issue trackers or AI services may send your branch name, staged changes or message to that service.
+- **Commit messages are kept for `--retry`.** Commitizen saves the last message for each repository in `commitizen.json` in your user cache directory (for example `~/Library/Caches/commitizen` on macOS or `~/.cache/commitizen` on Linux).
+- **Installing runs code.** Depending on your package manager, installing an adapter can run install scripts from the adapter and any of its dependencies. A compromised release of any of them runs on your machine before you ever use commitizen.
+- **`npx cz` can download an unrelated package.** If commitizen isn't installed in the project, `npx cz` looks for an npm package named `cz`, which isn't commitizen.
+
+### Reducing the risk
+
+- **Choose adapters as carefully as any dev dependency you run**, such as a test runner or linter. Prefer widely used, maintained adapters, and read what an adapter sends to other services before giving it tokens.
+- **Check a repository before running `git cz` in it.** Look at `config.commitizen` in its `package.json`, `.czrc` or `.cz.json`. A path starting with `./` runs code from the repository.
+- **Check your commit** with `git show --stat HEAD` when trying out an adapter you haven't reviewed.
+- **Keep secrets out of commit messages.** They end up in git history anyway.
+- **Run the commitizen installed in your project**, not one npx downloads: `npx --no -- cz`, `pnpm exec cz` or `node_modules/.bin/cz`. `--no` makes npx fail instead of downloading.
+- **Commit your lockfile and install exact versions** (`--save-exact`, as in the examples above), so everyone runs the versions you reviewed.
+- **Delay new releases.** Most attacks through npm are found and removed within days. A minimum release age makes your package manager ignore versions newer than that, and avoid install scripts where you can:
+
+| Package manager | `commitizen init` | Install scripts from dependencies | Minimum release age |
+|---|---|---|---|
+| npm | default | Run by default. Use `--ignore-scripts` or `ignore-scripts=true` in `.npmrc`. | [`min-release-age`](https://docs.npmjs.com/cli/v11/using-npm/config#min-release-age) (days), npm 11.10+ |
+| Yarn 1 | `--yarn` | Run by default. Use `--ignore-scripts`. | Not available |
+| Yarn 2+ | `--yarn` | Run by default. Set `enableScripts: false` in `.yarnrc.yml`. | [`npmMinimalAgeGate`](https://yarnpkg.com/configuration/yarnrc#npmMinimalAgeGate), Yarn 4.10+ |
+| pnpm | `--pnpm` | Not run: commitizen passes `--ignore-scripts`, and pnpm 10+ runs dependency scripts only for packages you allow. | [`minimumReleaseAge`](https://pnpm.io/settings#minimumreleaseage) (minutes); on by default (1 day) in pnpm 11 |
+| Bun | Not supported; install the adapter yourself and set `config.commitizen.path` | Run only for packages in `trustedDependencies` (and Bun's built-in list). | [`minimumReleaseAge`](https://bun.com/docs/pm/cli/install) in `bunfig.toml` (seconds) |
+
+Commitizen itself passes the commit message to git as a single argument, never through a shell, so a message can't run commands.
+
+To report a security problem in commitizen itself, use [GitHub's private vulnerability reporting](https://github.com/commitizen/cz-cli/security/advisories/new) rather than a public issue.
 
 ## Retrying failed commits
 
@@ -294,7 +373,7 @@ Please note that the retry cache may be cleared when upgrading Commitizen versio
 It is important to note that if you are running `cz` from an npm script (let's say it is called `commit`) you will need to do one of the following:
 
 - Pass `-- --retry` as an argument for your script. i.e: `npm run commit -- --retry`
-- Use [npx](https://www.npmjs.com/package/npx) to find and call the `cz` executable directly. i.e: `npx cz --retry`
+- Use [npx](https://www.npmjs.com/package/npx) to find and call the `cz` executable directly. i.e: `npx --no -- cz --retry`
 
 Note that the last two options **do not** require you to pass `--` before the args but the first **does**.
 

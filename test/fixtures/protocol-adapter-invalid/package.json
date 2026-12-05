@@ -1,0 +1,8 @@
+{
+  "name": "cz-test-protocol-adapter-invalid",
+  "version": "1.0.0",
+  "main": "index.js",
+  "commitizenAdapter": {
+    "protocol": 1
+  }
+}

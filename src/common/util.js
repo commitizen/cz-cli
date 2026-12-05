@@ -6,8 +6,7 @@ export {
   findPackageRoot,
   getParsedJsonFromFile,
   getParsedPackageJsonFromPath,
-  isFunction,
-  isInTest
+  isFunction
 }
 
 /**
@@ -43,10 +42,6 @@ function isFunction (functionToCheck) {
     var functionType = getType.toString.call(functionToCheck);
     return functionToCheck && (functionType === '[object Function]' || functionType === '[object AsyncFunction]');
   }
-}
-
-function isInTest () {
-  return typeof global.it === 'function';
 }
 
 /**
