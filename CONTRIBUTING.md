@@ -70,8 +70,10 @@ npm stage download <stage-id>   # optional: inspect the tarball
 npm stage approve <stage-id>
 ```
 
-Then publish the draft release at
-https://github.com/commitizen/cz-cli/releases.
+You don't need to publish the draft GitHub release yourself. The "Publish
+approved releases" workflow checks npm every 15 minutes and publishes the draft
+once its version is on npm. To publish it right away, run
+`gh workflow run publish-approved-releases.yml -R commitizen/cz-cli`.
 
 To abandon a staged version instead, run `npm stage reject <stage-id>`,
 delete the draft release, and delete its tag (`git push origin :refs/tags/vX.Y.Z`)
