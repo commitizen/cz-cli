@@ -192,8 +192,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0
       cz-conventional-changelog:
-        specifier: 3.3.0
-        version: 3.3.0
+        specifier: 5.0.1
+        version: 5.0.1
       dedent:
         specifier: 1.7.2
         version: 1.7.2
@@ -1396,6 +1396,10 @@ packages:
   cz-conventional-changelog@3.3.0:
     resolution: {integrity: sha512-U466fIzU5U22eES5lTNiNbZ+d8dfcHcssH4o7QsdWaCcRs/feIPCxKYSWkYBNs5mny7MvEfwpTLWjvbm94hecw==}
     engines: {node: '>= 10'}
+
+  cz-conventional-changelog@5.0.1:
+    resolution: {integrity: sha512-SNKw1+XSgXbi4OsTldjzkB56vto2PTc0pynGkk3GQhdFxyafQe0WasxEcIBRRldN9FbWpfJMp27K+VB3WGHvqg==}
+    engines: {node: ^22.23.5 || ^24.22.3 || >=26.13.1}
 
   debug@4.4.3:
     resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
@@ -4516,6 +4520,17 @@ snapshots:
     optionalDependencies:
       '@commitlint/load': 21.3.0
     transitivePeerDependencies:
+      - typescript
+
+  cz-conventional-changelog@5.0.1:
+    dependencies:
+      commitizen: 4.3.2
+      conventional-commit-types: 3.0.0
+      word-wrap: 1.2.5
+    optionalDependencies:
+      '@commitlint/load': 21.3.0
+    transitivePeerDependencies:
+      - '@types/node'
       - typescript
 
   debug@4.4.3(supports-color@8.1.1):
