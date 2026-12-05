@@ -1,0 +1,13 @@
+{
+  "name": "cz-example-protocol-adapter",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Minimal commitizen adapter using the adapter protocol",
+  "type": "module",
+  "main": "./bin.js",
+  "bin": "./bin.js",
+  "commitizenAdapter": {
+    "protocol": [1],
+    "bin": "./bin.js"
+  }
+}

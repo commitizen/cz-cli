@@ -8,3 +8,4 @@ test/tools/trigger-appveyor-tests.sh
 jsconfig.json
 travis_after_all.py
 /.nyc_output
+/examples

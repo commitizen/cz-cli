@@ -185,6 +185,9 @@ importers:
 
   .:
     dependencies:
+      '@commitizen/config':
+        specifier: 1.0.1
+        version: 1.0.1
       cachedir:
         specifier: 2.4.0
         version: 2.4.0
@@ -203,9 +206,6 @@ importers:
       minimist:
         specifier: 1.2.8
         version: 1.2.8
-      strip-json-comments:
-        specifier: 5.1.0
-        version: 5.1.0
     devDependencies:
       '@babel/cli':
         specifier: 8.1.4
@@ -836,6 +836,10 @@ packages:
   '@colors/colors@1.5.0':
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
     engines: {node: '>=0.1.90'}
+
+  '@commitizen/config@1.0.1':
+    resolution: {integrity: sha512-nkXmq73uBNg/PJ7PNVNUZmNIhOWgPYPxxt2QZug57hjGwLU92t169eW87cG5hPtYnJVOhBW4O/aKy05PkCFYHQ==}
+    engines: {node: ^22.23.5 || ^24.22.3 || >=26.13.1}
 
   '@commitlint/config-validator@21.3.0':
     resolution: {integrity: sha512-7xpkUIhTOrkZAZ89Qdflb3FuZNFe1wFLF17qqxCUJUtw6X6jLZk1ziIj+fzAeW64KaMW/T5MHHa/KaQCoCghqw==}
@@ -3819,6 +3823,10 @@ snapshots:
 
   '@colors/colors@1.5.0':
     optional: true
+
+  '@commitizen/config@1.0.1':
+    dependencies:
+      strip-json-comments: 5.1.0
 
   '@commitlint/config-validator@21.3.0':
     dependencies:

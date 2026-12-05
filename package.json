@@ -66,13 +66,13 @@
     "yarn-cli": "npm:yarn@1.22.22"
   },
   "dependencies": {
+    "@commitizen/config": "1.0.1",
     "cachedir": "2.4.0",
     "cz-conventional-changelog": "3.3.0",
     "dedent": "1.7.2",
     "detect-indent": "7.0.2",
     "inquirer": "8.2.7",
-    "minimist": "1.2.8",
-    "strip-json-comments": "5.1.0"
+    "minimist": "1.2.8"
   },
   "nyc": {
     "extends": "@istanbuljs/nyc-config-babel",

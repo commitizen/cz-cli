@@ -1,10 +1,4 @@
-import { loader } from '../configLoader';
-
-export { load };
-
-// Configuration sources in priority order.
-var configs = ['.czrc', '.cz.json', 'package.json'];
-
-function load (config, cwd) {
-  return loader(configs, config, cwd);
-}
+// The config loader lives in @commitizen/config so adapters can use it without
+// depending on commitizen. It stays exported here as
+// require('commitizen').configLoader for the adapters that already use it.
+export { load } from '@commitizen/config';

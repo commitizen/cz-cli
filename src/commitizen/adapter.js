@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import detectIndent from 'detect-indent';
 
 import { findNearestNodeModules, isFunction } from '../common/util';
+import { createProtocolPrompter, getProtocolDeclaration } from './protocol';
 
 export {
   addPathToAdapterConfig,
@@ -147,11 +148,20 @@ function getInstallStringMappings({ save, dev, saveDev, exact, saveExact, force 
 }
 
 /**
- * Gets the prompter from an adapter given an adapter path
+ * Gets the prompter from an adapter given an adapter path.
+ *
+ * For an adapter that declares the adapter protocol in its package.json, the
+ * prompter runs the adapter's program and `config` (the commitizen config) is
+ * passed to it. Other adapters are loaded with require(), as always.
  */
-function getPrompter (adapterPath) {
+function getPrompter (adapterPath, config) {
   // Resolve the adapter path
   let resolvedAdapterPath = resolveAdapterPath(adapterPath);
+
+  let declaration = getProtocolDeclaration(resolvedAdapterPath);
+  if (declaration) {
+    return createProtocolPrompter(declaration, config, getGitRootPath());
+  }
 
   // Load the adapter
   let adapter = require(resolvedAdapterPath);

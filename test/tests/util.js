@@ -10,8 +10,7 @@ import {
   findPackageRoot,
   getParsedJsonFromFile,
   getParsedPackageJsonFromPath,
-  isFunction,
-  isInTest
+  isFunction
 } from '../../src/common/util';
 
 describe('common util', function () {
@@ -77,10 +76,6 @@ describe('common util', function () {
       fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '9.9.9' }));
       expect(getParsedPackageJsonFromPath(dir)).to.deep.equal({ name: 'demo', version: '9.9.9' });
     });
-  });
-
-  it('isInTest is true while the mocha "it" global is present', function () {
-    expect(isInTest()).to.equal(true);
   });
 
   describe('directory finders', function () {

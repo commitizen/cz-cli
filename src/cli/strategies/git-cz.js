@@ -39,7 +39,7 @@ function gitCz (rawGitArgs, environment, adapterConfig) {
 
   let resolvedAdapterConfigPath = resolveAdapterPath(adapterConfig.path);
   let resolvedAdapterRootPath = findPackageRoot(resolvedAdapterConfigPath);
-  let prompter = getPrompter(adapterConfig.path);
+  let prompter = getPrompter(adapterConfig.path, adapterConfig);
   let shouldStageAllFiles = rawGitArgs.includes('-a') || rawGitArgs.includes('--all');
 
   isClean(process.cwd(), function (error, stagingIsClean) {
