@@ -17,6 +17,11 @@ import {
 
 const fixtures = path.resolve(__dirname, '..', 'fixtures');
 const protocolAdapter = path.join(fixtures, 'protocol-adapter');
+// A local legacy adapter. Loading a real one (cz-conventional-changelog 3.3.0)
+// would also load commitizen 4.3.2, whose published dist contains coverage
+// counters for /home/runner/work/cz-cli/cz-cli/src, which on GitHub's Ubuntu
+// runners is this checkout, and would corrupt the coverage report.
+const legacyAdapter = path.join(fixtures, 'legacy-adapter');
 
 // Runs the fixture adapter in the given FAKE_ADAPTER mode. Resolves with the
 // messages passed to commit() and the exit code commitizen would use.
@@ -54,8 +59,7 @@ describe('adapter protocol', function () {
     });
 
     it('returns undefined for a legacy adapter', function () {
-      const legacy = require.resolve('cz-conventional-changelog');
-      expect(getProtocolDeclaration(legacy)).to.equal(undefined);
+      expect(getProtocolDeclaration(path.join(legacyAdapter, 'index.js'))).to.equal(undefined);
     });
 
     it('returns undefined when there is no package.json', function () {
@@ -219,9 +223,12 @@ describe('adapter protocol', function () {
     });
 
     it('still loads legacy adapters with require()', function () {
-      const prompter = adapter.getPrompter('cz-conventional-changelog');
+      const prompter = adapter.getPrompter(legacyAdapter);
       expect(prompter).to.be.a('function');
       expect(prompter.protocol).to.equal(undefined);
+      const committed = [];
+      prompter(undefined, (message) => committed.push(message));
+      expect(committed).to.deep.equal(['feat: from a legacy adapter']);
     });
   });
 
