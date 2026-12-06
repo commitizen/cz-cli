@@ -67,6 +67,17 @@ describe('adapter', function () {
     expect(function () { adapter.resolveAdapterPath('cz-conventional-changelog'); }).not.to.throw(Error);
   });
 
+  it('suggests installing an adapter that is not installed', function () {
+    expect(function () { adapter.resolveAdapterPath('./node_modules/cz-not-installed'); })
+      .to.throw(/Is cz-not-installed installed\? Install it in your project with: npm install --save-dev cz-not-installed/);
+    expect(function () { adapter.resolveAdapterPath('./node_modules/@scope/cz-not-installed/index.js'); })
+      .to.throw(/npm install --save-dev @scope\/cz-not-installed\n/);
+    expect(function () { adapter.resolveAdapterPath('@scope/cz-not-installed'); })
+      .to.throw(/npm install --save-dev @scope\/cz-not-installed\n/);
+    expect(function () { adapter.resolveAdapterPath('./adapters/missing'); })
+      .to.throw(/^(?![\s\S]*npm install)/);
+  });
+
   it('resolves scoped adapter paths', function () {
 
     this.timeout(config.maxTimeout); // this could take a while
@@ -103,7 +114,7 @@ describe('adapter', function () {
     expect(function () { adapter.resolveAdapterPath(path.join(adapterConfig.path, 'index.js')); }).not.to.throw(Error);
   });
 
-  it.skip('gets adapter prompter functions', function () {
+  it('gets adapter prompter functions', function () {
 
     this.timeout(config.maxTimeout); // this could take a while
 
@@ -131,7 +142,7 @@ describe('adapter', function () {
     };
 
     // Install an adapter
-    commitizenInit(config.paths.endUserRepo, 'cz-conventional-changelog', {includeCommitizen: true});
+    commitizenInit(config.paths.endUserRepo, 'cz-conventional-changelog');
 
     // TEST
     expect(function () { adapter.getPrompter('IAMANIMPOSSIBLEPATH'); }).to.throw(Error);

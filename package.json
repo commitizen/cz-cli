@@ -54,6 +54,7 @@
     "babel-plugin-istanbul": "8.0.0",
     "chai": "6.3.0",
     "conventional-changelog-conventionalcommits": "10.4.1",
+    "cz-conventional-changelog": "6.0.0",
     "cz-conventional-changelog-default-export": "0.0.0-semantically-released.1",
     "husky": "9.1.7",
     "mocha": "12.0.3",
@@ -68,7 +69,6 @@
   "dependencies": {
     "@commitizen/config": "1.0.1",
     "cachedir": "2.4.0",
-    "cz-conventional-changelog": "6.0.0",
     "dedent": "1.7.2",
     "detect-indent": "7.0.2",
     "inquirer": "8.2.7",

@@ -194,9 +194,26 @@ function resolveAdapterPath (inboundAdapterPath) {
     // try to resolve the given path
     return require.resolve(absoluteAdapterPath);
   } catch (error) {
-    error.message = "Could not resolve " + absoluteAdapterPath + ". " + error.message;
+    error.message = "Could not resolve " + absoluteAdapterPath + ". " +
+      installHint(inboundAdapterPath, isPath) + error.message;
     throw error;
   }
+}
+
+/**
+ * Suggests installing the adapter's package when the configured path points
+ * into node_modules or is a package name. Since commitizen 6,
+ * installing commitizen no longer installs cz-conventional-changelog.
+ */
+function installHint (adapterPath, isPath) {
+  let normalized = adapterPath.split(path.sep).join('/');
+  let match = isPath ?
+    /(?:^|\/)node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(normalized) :
+    /^((?:@[^/]+\/)?[^/]+)/.exec(normalized);
+  if (!match) {
+    return '';
+  }
+  return `Is ${match[1]} installed? Install it in your project with: npm install --save-dev ${match[1]}\n`;
 }
 
 function getGitRootPath () {
