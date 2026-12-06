@@ -191,9 +191,6 @@ importers:
       cachedir:
         specifier: 2.4.0
         version: 2.4.0
-      cz-conventional-changelog:
-        specifier: 6.0.0
-        version: 6.0.0
       dedent:
         specifier: 1.7.2
         version: 1.7.2
@@ -234,6 +231,9 @@ importers:
       conventional-changelog-conventionalcommits:
         specifier: 10.4.1
         version: 10.4.1
+      cz-conventional-changelog:
+        specifier: 6.0.0
+        version: 6.0.0
       cz-conventional-changelog-default-export:
         specifier: 0.0.0-semantically-released.1
         version: 0.0.0-semantically-released.1

@@ -159,7 +159,16 @@ exec < /dev/tty && node_modules/.bin/cz --hook || true
 
 ##### Husky
 
-For `husky` users, add the following configuration to the project's `package.json` file:
+With [Husky](https://typicode.github.io/husky/) 9, create `.husky/prepare-commit-msg` containing:
+
+```sh
+exec < /dev/tty && npx --no -- cz --hook || true
+```
+
+If you haven't set up Husky yet, run `npx husky init` first. With Husky 5 to 8,
+use the same file and make it executable (`chmod +x .husky/prepare-commit-msg`).
+
+Husky 4 and earlier read hooks from `package.json` instead:
 
 ```json
 "husky": {
@@ -327,6 +336,9 @@ capture input using whatever means necessary. Call the `commit` callback with a
 string and we'll be happy. Existing adapters keep working this way.
 
 Publish your adapter to npm, and you'll be all set!
+
+Maintain an adapter already? [Migration guide for adapter maintainers](docs/migrating-adapters.md)
+covers what changed in commitizen 5 and 6 and how to adopt the protocol.
 
 ## Security: risks and how to reduce them
 
