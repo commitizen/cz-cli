@@ -232,8 +232,8 @@ importers:
         specifier: 10.4.1
         version: 10.4.1
       cz-conventional-changelog:
-        specifier: 6.1.0
-        version: 6.1.0
+        specifier: 6.1.1
+        version: 6.1.1
       cz-conventional-changelog-default-export:
         specifier: 0.0.0-semantically-released.1
         version: 0.0.0-semantically-released.1
@@ -1528,8 +1528,8 @@ packages:
   cz-conventional-changelog-default-export@0.0.0-semantically-released.1:
     resolution: {integrity: sha512-gEkPT5HeA/R3amAJz1UH6tcgjM3UBp8KjcNzABedYRxfgANxiKFfA51p2W8yVDx6SBLwucwBVW2wkfMFcPPK4A==}
 
-  cz-conventional-changelog@6.1.0:
-    resolution: {integrity: sha512-mJXFKJux6UDh6frb1nhBUq2cG7VI9O1IAW3xnbkpCsvTXxKzPbo3ZdxuYqrByPq/Tn7c7eC2yYUkDtbfytE1hw==}
+  cz-conventional-changelog@6.1.1:
+    resolution: {integrity: sha512-nbmf8ZZDA2xBFOl+ieBT2GQpUeSUlveumbJtGDZShXFhYz8khHDCmxxRDiOZ6aBijjkUcXoZ9Wuq0VB388I6IA==}
     engines: {node: ^22.23.5 || ^24.22.3 || >=26.13.1}
 
   debug@4.4.3:
@@ -4557,7 +4557,7 @@ snapshots:
       right-pad: 1.1.1
       word-wrap: 1.2.5
 
-  cz-conventional-changelog@6.1.0:
+  cz-conventional-changelog@6.1.1:
     dependencies:
       '@commitizen/config': 1.0.1
       '@inquirer/prompts': 8.8.1
