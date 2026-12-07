@@ -1,6 +1,6 @@
 {
   "name": "commitizen",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "description": "Git commit, but play nice with conventions.",
   "main": "dist/index.js",
   "packageManager": "pnpm@12.26.0",
@@ -54,7 +54,7 @@
     "babel-plugin-istanbul": "8.0.0",
     "chai": "6.3.0",
     "conventional-changelog-conventionalcommits": "10.4.1",
-    "cz-conventional-changelog": "6.1.0",
+    "cz-conventional-changelog": "6.1.1",
     "cz-conventional-changelog-default-export": "0.0.0-semantically-released.1",
     "husky": "9.1.7",
     "mocha": "12.0.3",
