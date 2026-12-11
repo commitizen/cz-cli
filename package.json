@@ -1,9 +1,9 @@
 {
   "name": "commitizen",
-  "version": "0.0.10",
+  "version": "0.0.11",
   "description": "Git commit, but play nice with conventions.",
   "main": "dist/index.js",
-  "packageManager": "pnpm@12.27.0",
+  "packageManager": "pnpm@12.28.0",
   "scripts": {
     "check-coverage": "nyc check-coverage --statements 100 --branches 100 --functions 100 --lines 100",
     "commit": "node bin/git-cz",
@@ -54,14 +54,14 @@
     "babel-plugin-istanbul": "8.0.0",
     "chai": "6.3.0",
     "conventional-changelog-conventionalcommits": "10.4.1",
-    "cz-conventional-changelog": "6.1.1",
+    "cz-conventional-changelog": "6.1.2",
     "cz-conventional-changelog-default-export": "0.0.0-semantically-released.1",
     "husky": "9.1.7",
     "mocha": "12.0.3",
     "npm-cli": "npm:npm@12.2.3",
     "nyc": "18.0.0",
     "proxyquire": "2.1.3",
-    "semantic-release": "26.0.1",
+    "semantic-release": "26.0.2",
     "semver": "7.8.6",
     "sinon": "22.1.0",
     "yarn-cli": "npm:yarn@1.22.22"
