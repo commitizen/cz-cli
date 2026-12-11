@@ -47,6 +47,29 @@ describe('init', function () {
 
   });
 
+  it('installs a specific adapter version and configures the package path', function () {
+
+    this.timeout(config.maxTimeout); // this could take a while
+
+    commitizenInit(config.paths.endUserRepo, 'cz-conventional-changelog@6.1.0', { saveDev: true, saveExact: true });
+
+    let packageJson = util.getParsedPackageJsonFromPath(config.paths.endUserRepo);
+    expect(packageJson).to.have.nested.property('devDependencies.cz-conventional-changelog', '6.1.0');
+    expect(packageJson).to.have.nested.property('config.commitizen.path', './node_modules/cz-conventional-changelog');
+  });
+
+  it('installs an adapter within a version range', function () {
+
+    this.timeout(config.maxTimeout); // this could take a while
+
+    commitizenInit(config.paths.endUserRepo, 'cz-conventional-changelog@^6.0.0', { saveDev: true });
+
+    let packageJson = util.getParsedPackageJsonFromPath(config.paths.endUserRepo);
+    let range = packageJson.devDependencies['cz-conventional-changelog'];
+    expect(semver.satisfies(semver.minVersion(range), '^6.0.0')).to.equal(true);
+    expect(packageJson).to.have.nested.property('config.commitizen.path', './node_modules/cz-conventional-changelog');
+  });
+
   it('installs an adapter with --save', function () {
 
     this.timeout(config.maxTimeout); // this could take a while
@@ -197,6 +220,16 @@ describe('init', function () {
         } else {
           expect(packageJson).to.have.nested.property('devDependencies.cz-conventional-changelog');
         }
+      });
+
+      it(`installs a specific adapter version with ${packageManger}`, function () {
+        this.timeout(config.maxTimeout); // this could take a while
+
+        commitizenInit(config.paths.endUserRepo, 'cz-conventional-changelog@6.1.0', { [packageManger]: true, dev: true, exact: true });
+
+        let packageJson = util.getParsedPackageJsonFromPath(config.paths.endUserRepo);
+        expect(packageJson).to.have.nested.property('devDependencies.cz-conventional-changelog', '6.1.0');
+        expect(packageJson).to.have.nested.property('config.commitizen.path', './node_modules/cz-conventional-changelog');
       });
 
       it(`installs an adapter with ${packageManger} --dev`, function () {

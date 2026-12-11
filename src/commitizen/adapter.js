@@ -10,6 +10,7 @@ export {
   addPathToAdapterConfig,
   getNearestNodeModulesDirectory,
   getNearestProjectRootDirectory,
+  getInstallCommand,
   getInstallStringMappings,
   getPrompter,
   generateInstallAdapterCommand,
@@ -86,7 +87,12 @@ function getInstallCommand(packageManager) {
 }
 
 /**
- * Generates an npm install command given a map of strings and a package name
+ * Generates an npm install command given a map of strings and a package name.
+ *
+ * init no longer uses this: it runs the package manager with an argument
+ * array instead of a shell command string. It stays exported because it is
+ * part of require('commitizen').adapter. Don't pass the result to a shell with
+ * a package name you haven't validated.
  */
 function generateInstallAdapterCommand(stringMappings, adapterNpmName, packageManager = "npm") {
   return `${packageManager} ${getInstallCommand(packageManager)} ${adapterNpmName} ${getInstallOptions(stringMappings)}`;

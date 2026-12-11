@@ -5,7 +5,7 @@ import * as adapter from './adapter';
 
 let {
   addPathToAdapterConfig,
-  generateInstallAdapterCommand,
+  getInstallCommand,
   getInstallStringMappings,
 } = adapter;
 
@@ -62,6 +62,7 @@ function init (repoPath, adapterNpmName, {
 
   // Don't let things move forward if required args are missing
   checkRequiredArguments(repoPath, adapterNpmName);
+  let { name: adapterName } = parseAdapterSpecifier(adapterNpmName);
 
   // Load the current adapter config
   let adapterConfig = loadAdapterConfig(repoPath);
@@ -70,11 +71,11 @@ function init (repoPath, adapterNpmName, {
 
   // Get the npm string mappings based on the arguments provided
   const stringMappings = getInstallStringMappings({ save, dev, saveDev, exact, saveExact, force }, packageManager);
+  const options = Array.from(stringMappings.values()).filter(Boolean);
+  const installCommand = getInstallCommand(packageManager);
 
-  // Generate a string that represents the npm install command
-  const installAdapterCommand = generateInstallAdapterCommand(stringMappings, adapterNpmName, packageManager);
-
-  const installCommitizenCommand = generateInstallAdapterCommand(stringMappings, 'commitizen', packageManager);
+  const installAdapterArgs = [installCommand, adapterNpmName, ...options];
+  const installCommitizenArgs = [installCommand, 'commitizen', ...options];
 
   // Check for previously installed adapters
   if (adapterConfig && adapterConfig.path && adapterConfig.path.length > 0 && !force) {
@@ -82,19 +83,55 @@ function init (repoPath, adapterNpmName, {
     adapterConfig.path: ${adapterConfig.path}
     repoPath: ${repoPath}
     CLI_PATH: ${CLI_PATH}
-    installAdapterCommand: ${installAdapterCommand}
+    installAdapterCommand: ${packageManager} ${installAdapterArgs.join(' ')}
     adapterNpmName: ${adapterNpmName}
     `);
   }
 
   try {
-    childProcess.execSync(installAdapterCommand, { cwd: repoPath });
+    runPackageManager(packageManager, installAdapterArgs, repoPath);
     if(includeCommitizen) {
-      childProcess.execSync(installCommitizenCommand, { cwd: repoPath });
+      runPackageManager(packageManager, installCommitizenArgs, repoPath);
     }
-    addPathToAdapterConfig(CLI_PATH, repoPath, adapterNpmName);
+    // The config points at the installed package, so drop any version.
+    addPathToAdapterConfig(CLI_PATH, repoPath, adapterName);
   } catch (e) {
     console.error(e);
+  }
+}
+
+/**
+ * Runs the package manager with an argument array, so nothing in the
+ * arguments is interpreted by a shell.
+ *
+ * Windows is the exception: npm, yarn and pnpm are .cmd files there, and
+ * Node.js only runs those through cmd.exe. Each argument is then wrapped in
+ * double quotes, where cmd.exe treats & | < > ^ ( ) literally.
+ * parseAdapterSpecifier() never lets through " % or !, the only characters
+ * that still mean something inside double quotes.
+ *
+ * Throws when the package manager can't be started or exits non-zero.
+ */
+function runPackageManager (packageManager, args, cwd) {
+  let isWindows = process.platform === 'win32';
+  let result = childProcess.spawnSync(
+    packageManager,
+    isWindows ? args.map((arg) => `"${arg}"`) : args,
+    {
+      cwd,
+      // Like the execSync() this replaces: hide the install output, show errors.
+      stdio: ['ignore', 'ignore', 'inherit'],
+      shell: isWindows
+    }
+  );
+  if (result.error) {
+    throw result.error;
+  }
+  if (result.status !== 0) {
+    throw new Error(
+      `${packageManager} ${args.join(' ')} failed ` +
+      (result.signal ? `with signal ${result.signal}` : `with exit code ${result.status}`)
+    );
   }
 }
 
@@ -109,29 +146,42 @@ function checkRequiredArguments (path, adapterNpmName) {
   if (!adapterNpmName) {
     throw new Error("The adapter's npm name is required when running init.");
   }
-  // The name goes into a shell command (see generateInstallAdapterCommand), so
-  // only plain npm package names are allowed. Anything else could run another
-  // command or pass an option to the package manager.
-  if (!isPackageName(adapterNpmName)) {
+  if (!parseAdapterSpecifier(adapterNpmName)) {
     throw new Error(
-      `"${adapterNpmName}" isn't an npm package name. ` +
-      'Pass a name like cz-conventional-changelog or @scope/adapter, ' +
-      'without a version, path or URL.'
+      `"${adapterNpmName}" isn't an npm package name with an optional version. ` +
+      'Pass a name like cz-conventional-changelog or @scope/adapter, optionally ' +
+      'with a version, range or tag such as @6.1.0, @^6.0.0 or @latest. ' +
+      'Paths and URLs aren\'t supported.'
     );
   }
 }
 
 /**
- * True for an npm package name, such as cz-conventional-changelog or
- * @scope/adapter: letters, digits and - . _ ~, starting with a letter or
- * digit, at most 214 characters. Shell characters, spaces, a leading "-",
- * versions (name@1.0.0), paths and URLs are rejected. init only supports plain
- * names anyway, because it configures the adapter as ./node_modules/<name>.
+ * Splits an adapter specifier into its package name and optional version, or
+ * returns undefined if it isn't one.
+ *
+ * - The name is an npm package name, such as cz-conventional-changelog or
+ *   @scope/adapter: letters, digits and - . _ ~, starting with a letter or
+ *   digit, at most 214 characters.
+ * - The version, after "@", is a version, a tag or a simple range: letters,
+ *   digits and . _ + ~ ^ * -, at most 100 characters. That covers 6.1.0,
+ *   ^6.0.0, ~6.1, 6.x and latest. Ranges with spaces, < > = or || aren't
+ *   supported.
+ *
+ * Shell characters, spaces, quotes, % and !, a leading "-" and paths or URLs
+ * are rejected. Even though the package manager runs without a shell (see
+ * runPackageManager), this keeps the Windows cmd.exe fallback safe and turns
+ * mistakes into a clear error.
  */
-function isPackageName (name) {
-  return typeof name === 'string' &&
-    name.length <= 214 &&
-    /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/i.test(name);
+function parseAdapterSpecifier (specifier) {
+  if (typeof specifier !== 'string') {
+    return undefined;
+  }
+  let match = /^((?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*)(?:@([a-z0-9._+~^*-]+))?$/i.exec(specifier);
+  if (!match || match[1].length > 214 || (match[2] && match[2].length > 100)) {
+    return undefined;
+  }
+  return { name: match[1], version: match[2] };
 }
 
 /**
