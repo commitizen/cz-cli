@@ -54,7 +54,8 @@ describe('commitizen init (unit)', () => {
       const init = loadInit(spawnSync, { addPathToAdapterConfig });
       let error;
       try {
-        init(dir, name, {});
+        // Linux, so the arguments arrive unquoted (Windows quotes them).
+        onPlatform('linux', () => init(dir, name, {}));
       } catch (e) {
         error = e;
       }
