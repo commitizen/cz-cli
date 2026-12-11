@@ -28,6 +28,69 @@ describe('commitizen init (unit)', () => {
     expect(() => init(dir)).to.throw(/adapter's npm name is required/);
   });
 
+  describe('adapter name check', () => {
+    const tryInit = (name) => {
+      const execSync = sinon.stub();
+      const addPathToAdapterConfig = sinon.stub();
+      const init = proxyquire('../../src/commitizen/init', {
+        'node:child_process': { execSync },
+        './adapter': { addPathToAdapterConfig }
+      }).default;
+      let error;
+      try {
+        init(dir, name, {});
+      } catch (e) {
+        error = e;
+      }
+      return { error, execSync, addPathToAdapterConfig };
+    };
+
+    [
+      'cz-conventional-changelog',
+      '@commitizen/cz-conventional-changelog',
+      'cz.adapter_2~x',
+      'CZ-Legacy-Uppercase',
+      'a'.repeat(214)
+    ].forEach((name) => {
+      it(`installs ${name.length > 40 ? 'a 214-character name' : name}`, () => {
+        const { error, execSync } = tryInit(name);
+        expect(error).to.equal(undefined);
+        expect(execSync.calledOnce).to.equal(true);
+      });
+    });
+
+    [
+      ['a shell command', 'cz-foo; touch pwned'],
+      ['command substitution', 'cz-foo$(touch pwned)'],
+      ['backticks', 'cz-foo`touch pwned`'],
+      ['a pipe', 'cz-foo|sh'],
+      ['an ampersand', 'cz-foo&calc'],
+      ['a redirect', 'cz-foo>out'],
+      ['a space', 'cz-foo --registry=https://evil.example'],
+      ['a newline', 'cz-foo\ntouch pwned'],
+      ['quotes', 'cz-foo"x"'],
+      ['a leading dash', '--ignore-scripts=false'],
+      ['a single leading dash', '-g'],
+      ['a leading tilde', '~/adapter'],
+      ['a leading dot', '.hidden'],
+      ['a version', 'cz-foo@1.0.0'],
+      ['a path', './adapters/cz-foo'],
+      ['a URL', 'https://example.com/cz-foo.tgz'],
+      ['a scope without a name', '@scope/'],
+      ['too many slashes', '@scope/a/b'],
+      ['a name longer than 214 characters', 'a'.repeat(215)],
+      ['a non-string', { toString: () => 'cz-foo' }]
+    ].forEach(([description, name]) => {
+      it(`rejects a name with ${description} before running anything`, () => {
+        const { error, execSync, addPathToAdapterConfig } = tryInit(name);
+        expect(error).to.be.instanceOf(Error);
+        expect(error.message).to.match(/isn't an npm package name/);
+        expect(execSync.called).to.equal(false);
+        expect(addPathToAdapterConfig.called).to.equal(false);
+      });
+    });
+  });
+
   it('swallows and logs an install failure instead of throwing', () => {
     const errorStub = sinon.stub(console, 'error');
     try {

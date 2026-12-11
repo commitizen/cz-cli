@@ -109,6 +109,29 @@ function checkRequiredArguments (path, adapterNpmName) {
   if (!adapterNpmName) {
     throw new Error("The adapter's npm name is required when running init.");
   }
+  // The name goes into a shell command (see generateInstallAdapterCommand), so
+  // only plain npm package names are allowed. Anything else could run another
+  // command or pass an option to the package manager.
+  if (!isPackageName(adapterNpmName)) {
+    throw new Error(
+      `"${adapterNpmName}" isn't an npm package name. ` +
+      'Pass a name like cz-conventional-changelog or @scope/adapter, ' +
+      'without a version, path or URL.'
+    );
+  }
+}
+
+/**
+ * True for an npm package name, such as cz-conventional-changelog or
+ * @scope/adapter: letters, digits and - . _ ~, starting with a letter or
+ * digit, at most 214 characters. Shell characters, spaces, a leading "-",
+ * versions (name@1.0.0), paths and URLs are rejected. init only supports plain
+ * names anyway, because it configures the adapter as ./node_modules/<name>.
+ */
+function isPackageName (name) {
+  return typeof name === 'string' &&
+    name.length <= 214 &&
+    /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/i.test(name);
 }
 
 /**
