@@ -232,22 +232,19 @@ If your repository is already [Commitizen friendly](#making-your-repo-commitizen
 
 As a project maintainer of many projects, you may want to standardize on a single commit message format for all of them. You can create your own node module which acts as a front-end for Commitizen.
 
-### 1. Create your own entry point script
+### 1. Create your entry point in `my-cli.js`
 
 ```js
-// my-cli.js
-
 #!/usr/bin/env node
 "use strict";
 
-const path = require('path');
-const bootstrap = require('commitizen/dist/cli/git-cz').bootstrap;
+const path = require('node:path');
+const { bootstrap } = require('commitizen/dist/cli/git-cz');
 
 bootstrap({
-  cliPath: path.join(__dirname, '../../node_modules/commitizen'),
-  // this is new
+  cliPath: path.dirname(require.resolve('commitizen/package.json')),
   config: {
-    "path": "cz-conventional-changelog"
+    path: require.resolve('cz-conventional-changelog')
   }
 });
 ```
@@ -255,14 +252,13 @@ bootstrap({
 ### 2. Add the script to your `package.json` file
 
 ```json
-// package.json
-
 {
   "name": "company-commit",
+  "version": "1.0.0",
   "bin": "./my-cli.js",
   "dependencies": {
-    "commitizen": "^2.7.6",
-    "cz-conventional-changelog": "^1.1.5"
+    "commitizen": "^6.1.0",
+    "cz-conventional-changelog": "^6.1.3"
   }
 }
 ```
