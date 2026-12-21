@@ -104,7 +104,7 @@ Alternatively, Commitizen configs may be added to a `.czrc` file:
 
 This just tells Commitizen which adapter we actually want our contributors to use when they try to commit to this repo.
 
-`commitizen.path` is resolved via [require.resolve](https://nodejs.org/api/globals.html#globals_require_resolve) and supports:
+`commitizen.path` is resolved via [require.resolve](https://nodejs.org/api/modules.html#requireresolverequest-options) and supports:
 
 - npm modules
 - directories relative to `process.cwd()` containing an `index.js` file
