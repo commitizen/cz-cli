@@ -1,6 +1,6 @@
 {
   "name": "commitizen",
-  "version": "0.0.19",
+  "version": "0.0.20",
   "description": "Git commit, but play nice with conventions.",
   "main": "dist/index.js",
   "packageManager": "pnpm@12.30.1",
@@ -50,7 +50,7 @@
     "@babel/preset-env": "8.1.5",
     "@babel/register": "8.1.8",
     "@istanbuljs/nyc-config-babel": "3.0.0",
-    "@semantic-release/exec": "7.1.0",
+    "@semantic-release/exec": "8.0.1",
     "babel-plugin-istanbul": "8.0.0",
     "chai": "6.3.0",
     "conventional-changelog-conventionalcommits": "10.4.3",
