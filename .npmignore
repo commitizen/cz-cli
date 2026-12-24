@@ -9,3 +9,4 @@ jsconfig.json
 travis_after_all.py
 /.nyc_output
 /examples
+/junit-testresults.xml
