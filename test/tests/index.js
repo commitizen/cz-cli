@@ -5,6 +5,7 @@ import './cli';
 import './commit';
 import './commitizen-commit';
 import './git';
+import './hook';
 import './init';
 import './init-unit';
 import './parsers';
