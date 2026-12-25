@@ -12,6 +12,52 @@ let { isClean } = staging;
 
 export default gitCz;
 
+// Short `git commit` options that take a value. In a cluster such as `-am` or
+// `-uall`, everything after one of these is its value, not more options.
+const shortOptionsWithValue = 'CcFmStu';
+
+// The ones among them that also take their value from the next argument when
+// nothing follows them in the cluster (`-m msg`). `-S` and `-u` don't.
+const shortOptionsWithSeparateValue = 'CcFmt';
+
+/**
+ * Whether git will stage all tracked files for this commit, i.e. whether the
+ * args contain `--all` or `-a`, including in a cluster of short options like
+ * `-am` or `-an`.
+ */
+function stagesAllFiles (rawGitArgs) {
+  for (let i = 0; i < rawGitArgs.length; i++) {
+    const arg = rawGitArgs[i];
+
+    if (arg === '--') {
+      return false;
+    }
+
+    if (arg === '--all') {
+      return true;
+    }
+
+    if (!/^-[^-]/.test(arg)) {
+      continue;
+    }
+
+    for (let j = 1; j < arg.length; j++) {
+      if (arg[j] === 'a') {
+        return true;
+      }
+
+      if (shortOptionsWithValue.includes(arg[j])) {
+        if (j === arg.length - 1 && shortOptionsWithSeparateValue.includes(arg[j])) {
+          i++;
+        }
+        break;
+      }
+    }
+  }
+
+  return false;
+}
+
 function gitCz (rawGitArgs, environment, adapterConfig) {
 
   // See if any override conditions exist.
@@ -40,7 +86,7 @@ function gitCz (rawGitArgs, environment, adapterConfig) {
   let resolvedAdapterConfigPath = resolveAdapterPath(adapterConfig.path);
   let resolvedAdapterRootPath = findPackageRoot(resolvedAdapterConfigPath);
   let prompter = getPrompter(adapterConfig.path, adapterConfig);
-  let shouldStageAllFiles = rawGitArgs.includes('-a') || rawGitArgs.includes('--all');
+  let shouldStageAllFiles = stagesAllFiles(rawGitArgs);
 
   isClean(process.cwd(), function (error, stagingIsClean) {
     if (error) {
