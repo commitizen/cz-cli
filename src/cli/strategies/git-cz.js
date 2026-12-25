@@ -2,6 +2,7 @@ import inquirer from 'inquirer';
 import { findPackageRoot, getParsedPackageJsonFromPath } from '../../common/util';
 import { gitCz as gitCzParser, commitizen as commitizenParser } from '../parsers';
 import { commit, staging, adapter } from '../../commitizen';
+import { runHook } from '../../git';
 import * as gitStrategy from './git';
 
 // destructure for shorter apis
@@ -11,6 +12,12 @@ let { getPrompter, resolveAdapterPath, getGitRootPath } = adapter;
 let { isClean } = staging;
 
 export default gitCz;
+
+// Options and paths that make git skip the pre-commit hook (-n) or pick what to
+// commit later (-a, -p, paths), when what is staged now is not what the hook
+// should check. In a group like -qa, only options without a value come first.
+// The separate value of an option (--author "A U Thor") counts as a path too.
+const reNotYet = /^(--(no-verify|all|patch|interactive|include|only|pathspec-from-file(=.*)?)|-[eqsvz]*[naiop].*|[^-].*)$/;
 
 function gitCz (rawGitArgs, environment, adapterConfig) {
 
@@ -49,6 +56,12 @@ function gitCz (rawGitArgs, environment, adapterConfig) {
 
     if (stagingIsClean && !parsedGitCzArgs.includes('--allow-empty')) {
       throw new Error('No files added to staging! Did you forget to run git add?');
+    }
+
+    // With --retry there is no prompt, and with --hook git has already run it.
+    if (adapterConfig.preCommitBeforePrompt && !retryLastCommit && !hookMode &&
+        !parsedGitCzArgs.some(arg => reNotYet.test(arg))) {
+      runHook(getGitRootPath(), 'pre-commit');
     }
 
     // OH GOD IM SORRY FOR THIS SECTION
