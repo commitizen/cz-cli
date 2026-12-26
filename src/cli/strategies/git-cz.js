@@ -47,7 +47,7 @@ function gitCz (rawGitArgs, environment, adapterConfig) {
       throw error;
     }
 
-    if (stagingIsClean && !parsedGitCzArgs.includes('--allow-empty')) {
+    if (stagingIsClean && !parsedGitCzArgs.includes('--allow-empty') && !staging.isMerging(process.cwd())) {
       throw new Error('No files added to staging! Did you forget to run git add?');
     }
 
