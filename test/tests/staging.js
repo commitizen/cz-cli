@@ -1,4 +1,5 @@
 import { expect } from 'chai';
+import { execFileSync } from 'node:child_process';
 
 // Bootstrap our tester
 import { bootstrap } from '../tester';
@@ -22,6 +23,23 @@ beforeEach(function () {
 });
 
 describe('staging', function () {
+
+  it('detects a pending merge even when there are no staged changes', function () {
+    this.timeout(config.maxTimeout);
+    const cwd = config.paths.endUserRepo;
+    const git = (...args) => execFileSync('git', args, { cwd, stdio: 'pipe' });
+
+    git('init', '-b', 'main');
+    git('commit', '--allow-empty', '-m', 'base');
+    git('checkout', '-b', 'topic');
+    git('commit', '--allow-empty', '-m', 'topic');
+    git('checkout', 'main');
+    expect(staging.isMerging(cwd)).to.be.false;
+
+    git('merge', '--no-ff', '--no-commit', 'topic');
+    git('diff', '--cached', '--quiet');
+    expect(staging.isMerging(cwd)).to.be.true;
+  });
 
   it('should determine if a repo is clean', function (done) {
 

@@ -1,6 +1,17 @@
-import { exec } from 'node:child_process';
+import { exec, execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 
-export { isClean };
+export { isClean, isMerging };
+
+// A merge can need a commit even when its tree is identical to HEAD.
+function isMerging (repoPath) {
+  const mergeHead = execFileSync('git', ['rev-parse', '--git-path', 'MERGE_HEAD'], {
+    cwd: repoPath,
+    encoding: 'utf8'
+  }).trimEnd();
+  return existsSync(path.resolve(repoPath, mergeHead));
+}
 
 /**
  * Asynchrounously determines if the staging area is clean
