@@ -253,7 +253,10 @@ describe('cli', () => {
       };
       fakeCommitizen = {
         commit: sinon.spy(),
-        staging: { isClean: sinon.stub().callsArgWith(1, null, false) },
+        staging: {
+          isClean: sinon.stub().callsArgWith(1, null, false),
+          isMerging: sinon.stub().returns(false)
+        },
         adapter: {
           getPrompter: sinon.stub().returns(() => {}),
           resolveAdapterPath: sinon.stub().returns('/adapter/root/index.js'),
@@ -315,6 +318,15 @@ describe('cli', () => {
       expect(() => gitCz([], { cliPath: '/cli' }, { path: './adapter' }))
         .to.throw(/No files added to staging/);
       expect(fakeCommitizen.commit.called).to.equal(false);
+    });
+
+    it('allows a merge commit even when the index matches HEAD', () => {
+      fakeCommitizen.staging.isClean.callsArgWith(1, null, true);
+      fakeCommitizen.staging.isMerging.returns(true);
+
+      gitCz([], { cliPath: '/cli' }, { path: './adapter' });
+
+      expect(fakeCommitizen.commit.calledOnce).to.equal(true);
     });
 
     it('proceeds when the staging area is clean but --allow-empty is present', () => {
