@@ -307,6 +307,25 @@ describe('cli', () => {
     it('stages all files when -a / --all is passed', () => {
       gitCz(['-a'], { cliPath: '/cli' }, { path: './adapter' });
       expect(fakeCommitizen.staging.isClean.args[0][2]).to.equal(true);
+
+      gitCz(['--all'], { cliPath: '/cli' }, { path: './adapter' });
+      expect(fakeCommitizen.staging.isClean.args[1][2]).to.equal(true);
+    });
+
+    it('stages all files when -a is combined with other short options', () => {
+      for (const args of [['-an'], ['-na'], ['-am', 'wip'], ['-amwip'], ['-s', '-av'], ['-u', '-a']]) {
+        fakeCommitizen.staging.isClean.resetHistory();
+        gitCz(args, { cliPath: '/cli' }, { path: './adapter' });
+        expect(fakeCommitizen.staging.isClean.args[0][2], args.join(' ')).to.equal(true);
+      }
+    });
+
+    it('does not stage all files when the "a" is part of an option value or a path', () => {
+      for (const args of [[], ['-n'], ['-uall'], ['-Sabc'], ['-mand'], ['-m', '-a'], ['-F', '-a'], ['--', '-a'], ['--author=a']]) {
+        fakeCommitizen.staging.isClean.resetHistory();
+        gitCz(args, { cliPath: '/cli' }, { path: './adapter' });
+        expect(fakeCommitizen.staging.isClean.args[0][2], args.join(' ')).to.equal(false);
+      }
     });
 
     it('throws when the staging area is clean and --allow-empty is absent', () => {
