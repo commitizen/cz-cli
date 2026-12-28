@@ -186,6 +186,25 @@ Husky 4 and earlier read hooks from `package.json` instead:
 
 > **Why `exec < /dev/tty`?** By default, git hooks are not interactive. This command allows the user to use their terminal to interact with Commitizen during the hook.
 
+#### Optional: Running the pre-commit hook before the prompts
+
+By default, `git cz` asks its questions first, and git runs your `pre-commit` hook afterwards. To find out about a failing hook before you fill in the commit message, set `preCommitBeforePrompt` in your Commitizen config:
+
+```json
+  "config": {
+    "commitizen": {
+      "path": "cz-conventional-changelog",
+      "preCommitBeforePrompt": true
+    }
+  }
+```
+
+If the hook fails, Commitizen stops without asking anything. If it passes, git still runs it again when it makes the commit, because an adapter can change what is staged. Keep that in mind if your hook is slow.
+
+This needs git 2.36 or newer. The hook only runs at commit time, as before, when you use `--retry`, or when you pass paths or options such as `-a` or `-p` that make git choose what to commit later.
+
+You don't need this if you [run Commitizen on `git commit`](#optional-running-commitizen-on-git-commit): git then runs the `pre-commit` hook before the prompts, and only once.
+
 #### Congratulations! Your repo is Commitizen friendly. Time to flaunt it!
 
 Add the "Commitizen friendly" badge to your README using the following markdown:

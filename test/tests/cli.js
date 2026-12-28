@@ -226,12 +226,13 @@ describe('cli', () => {
 
   describe('strategies/git-cz', () => {
     let gitCz, logStub;
-    let fakeParsers, fakeCommitizen, fakeGitStrategy, fakeFindRoot, fakeInquirer, fakeUtil;
+    let fakeParsers, fakeCommitizen, fakeGit, fakeGitStrategy, fakeFindRoot, fakeInquirer, fakeUtil;
 
     function load () {
       gitCz = proxyquire('../../src/cli/strategies/git-cz', {
         '../parsers': fakeParsers,
         '../../commitizen': fakeCommitizen,
+        '../../git': fakeGit,
         './git': fakeGitStrategy,
         inquirer: fakeInquirer,
         '../../common/util': fakeUtil
@@ -244,6 +245,7 @@ describe('cli', () => {
         gitCz: { parse: sinon.stub().returnsArg(0) },
         commitizen: { parse: sinon.stub().returns({}) }
       };
+      fakeGit = { runHook: sinon.stub() };
       fakeGitStrategy = { default: sinon.spy() };
       fakeFindRoot = sinon.stub().returns('/adapter/root');
       fakeInquirer = {};
@@ -351,6 +353,56 @@ describe('cli', () => {
       } finally {
         exitStub.restore();
       }
+    });
+
+    describe('with preCommitBeforePrompt', () => {
+      const adapterConfig = { path: './adapter', preCommitBeforePrompt: true };
+
+      beforeEach(() => {
+        fakeParsers.gitCz.parse = require('../../src/cli/parsers').gitCz.parse;
+        load();
+      });
+
+      it('runs the pre-commit hook before the prompt', () => {
+        gitCz(['--signoff', '-S', '-uno'], { cliPath: '/cli' }, adapterConfig);
+
+        expect(fakeGit.runHook.args).to.deep.equal([['/git/root', 'pre-commit']]);
+        expect(fakeGit.runHook.calledBefore(fakeCommitizen.commit)).to.equal(true);
+      });
+
+      it('does not prompt when the hook fails', () => {
+        const boom = new Error('The pre-commit hook failed');
+        fakeGit.runHook.throws(boom);
+
+        expect(() => gitCz([], { cliPath: '/cli' }, adapterConfig)).to.throw(boom);
+        expect(fakeCommitizen.commit.called).to.equal(false);
+      });
+
+      [
+        ['--retry'],
+        ['-n'], ['--no-verify'], ['-nm', 'message'],
+        ['-a'], ['--all'], ['-qam', 'message'], ['-p'], ['--patch'],
+        ['--interactive'], ['-i', 'file.js'], ['-o', 'file.js'], ['--author', 'A U Thor <a@example.com>'],
+        ['file.js'], ['--', 'file.js'], ['--pathspec-from-file=files.txt']
+      ].forEach((args) => {
+        it(`leaves the hook to git commit with ${args.join(' ')}`, () => {
+          gitCz(args, { cliPath: '/cli' }, adapterConfig);
+
+          expect(fakeGit.runHook.called).to.equal(false);
+          expect(fakeCommitizen.commit.calledOnce).to.equal(true);
+        });
+      });
+
+      it('does not run the hook again in --hook mode', () => {
+        fakeParsers.commitizen.parse.returns({ hook: true });
+        gitCz(['--hook'], { cliPath: '/cli' }, adapterConfig);
+        expect(fakeGit.runHook.called).to.equal(false);
+      });
+    });
+
+    it('leaves the pre-commit hook to git commit by default', () => {
+      gitCz([], { cliPath: '/cli' }, { path: './adapter' });
+      expect(fakeGit.runHook.called).to.equal(false);
     });
   });
 
