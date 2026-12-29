@@ -141,9 +141,7 @@ And you can then add some nice npm scripts in your `package.json` file pointing 
 
 This will be more convenient for your users because then if they want to do a commit, all they need to do is run `npm run commit` and they will get the prompts needed to start a commit!
 
-> **NOTE:** If you are using `precommit` hooks thanks to something like [`husky`](https://www.npmjs.com/package/husky), you will need to name your script something other than `"commit"`
-> (e.g. `"cm": "cz"`). The reason is because npm scripts has a "feature" where it automatically runs scripts with the name _prexxx_ where _xxx_ is the name of another script. In essence,
-> npm and husky will run `"precommit"` scripts twice if you name the script `"commit"`, and the workaround is to prevent the npm-triggered _precommit_ script.
+> **Using Husky?** You can keep the `"commit"` script. By default, `npm run commit` also runs a `"precommit"` script if you define one in `package.json`. If your Git `pre-commit` hook runs that same script, the checks run twice. In that case, rename the npm entry point to `"cm": "cz"` and use `npm run cm`, or keep the checks in the Git hook alone.
 
 #### Optional: Running Commitizen on `git commit`
 
@@ -377,6 +375,19 @@ Commitizen runs code from your project's dependencies, and sometimes from the re
 Commitizen itself passes the commit message to git as a single argument, never through a shell, so a message can't run commands.
 
 To report a security problem in commitizen itself, use [GitHub's private vulnerability reporting](https://github.com/commitizen/cz-cli/security/advisories/new) rather than a public issue.
+
+## Troubleshooting
+
+Start in the repository where you want to commit. Check the command and the first error message before changing your configuration.
+
+| Symptom | What to check |
+| --- | --- |
+| Git opens an editor instead of prompting | Look for `config.commitizen.path` in `package.json` or `path` in `.czrc` or `.cz.json`. Without an adapter configuration, `git cz` falls back to `git commit`. |
+| `A previous adapter is already configured` | Compare the reported `adapterConfig.path` with your project configuration and `~/.czrc`. If the intended adapter is already configured, you can skip `init`. |
+| `Could not resolve` an adapter | For a package name, check the installation with `npm ls commitizen cz-conventional-changelog` (substitute your adapter). For a relative path, check it from the Git repository root. |
+| `No files added to staging!` | Run `git diff --cached --name-only`. If the list is empty, stage the files you intend to commit with `git add <path>`. |
+
+If you need help, include your operating system, Node.js, Commitizen and adapter versions, the command you ran and a minimal configuration. Remove private paths and credentials before sharing.
 
 ## Retrying failed commits
 
