@@ -182,12 +182,13 @@ describe('cli', () => {
   });
 
   describe('strategies/git', () => {
-    let git, fakeChildProcess, fakeChild, errorStub;
+    let git, fakeChildProcess, fakeChild, errorStub, pauseStub;
 
     beforeEach(() => {
       fakeChild = new EventEmitter();
       fakeChildProcess = { spawn: sinon.stub().returns(fakeChild) };
       errorStub = sinon.stub(console, 'error');
+      pauseStub = sinon.stub(process.stdin, 'pause');
 
       git = proxyquire('../../src/cli/strategies/git', {
         'node:child_process': fakeChildProcess
@@ -196,6 +197,7 @@ describe('cli', () => {
 
     afterEach(() => {
       errorStub.restore();
+      pauseStub.restore();
     });
 
     it('spawns "git commit" with the raw args and inherited stdio', () => {
@@ -206,6 +208,27 @@ describe('cli', () => {
       expect(cmd).to.equal('git');
       expect(args).to.deep.equal(['commit', '-m', 'wip']);
       expect(opts).to.deep.equal({ stdio: 'inherit' });
+    });
+
+    it('stops reading stdin before git, and the editor it may open, starts', () => {
+      git(['--amend'], {});
+
+      expect(pauseStub.calledBefore(fakeChildProcess.spawn)).to.equal(true);
+    });
+
+    it('exits with the exit code of git', () => {
+      const exitStub = sinon.stub(process, 'exit');
+      try {
+        git([], {});
+
+        for (const [code, signal, expected] of [[0, null, 0], [1, null, 1], [128, null, 128], [null, 'SIGTERM', 1]]) {
+          exitStub.resetHistory();
+          fakeChild.emit('exit', code, signal);
+          expect(exitStub.args).to.deep.equal([[expected]]);
+        }
+      } finally {
+        exitStub.restore();
+      }
     });
 
     it('rethrows when the child process emits an error', () => {
